@@ -1,0 +1,213 @@
+Here's the complete build, consolidated into one clear reference — everything from IAM through the LLM summary layer, in the order you'd actually run it in Cloud Shell.
+
+## Overview: What You're Building
+
+An agent that:
+
+1. Detects changes in OCI compute instances, block volumes, and configurations
+2. Diffs current state against the last known state
+3. Summarizes the changes using an LLM (OCI Generative AI)
+4. Stores both raw snapshots and LLM summaries in Object Storage
+
+Step 1 — Environment Setup (Cloud Shell)
+
+```
+export COMPARTMENT_ID=$(oci iam compartment list --query "data[0].id" --raw-output)
+export NAMESPACE=$(oci os ns get --raw-output)
+export BUCKET_NAME="agent-change-log"
+```
+```
+mkdir -p ~/oci-agent && cd ~/oci-agent
+```
+Cloud Shell is already authenticated as your user — no API keys needed.
+
+Step 2 — Storage Layer
+
+```
+oci os bucket create --compartment-id $COMPARTMENT_ID --name $BUCKET_NAME
+```
+This bucket holds:
+
+* latest_snapshot.json — most recent full state
+* snapshots/<timestamp>.json — historical snapshots
+* summaries/<timestamp>.txt — LLM-generated change summaries
+
+Step 3 — Access Control (read-only agent identity, optional but recommended)
+
+```
+oci iam user create --name agent-readonly-user --description "Read-only monitoring agent"
+oci iam group create --name agent-readonly-grp --description "Read-only group for change agent"
+oci iam group add-user --group-id <group-ocid> --user-id <user-ocid>
+```
+Policy statement (apply via Console → Identity → Policies, or oci iam policy create):
+
+```
+Allow group agent-readonly-grp to inspect all-resources in compartment <compartment-name>
+Allow group agent-readonly-grp to manage objects in compartment <compartment-name> where target.bucket.name='agent-change-log'
+```
+Step 4 — Snapshot + Diff Script
+
+```
+import oci, json, datetime
+
+config = oci.config.from_file()
+compute = oci.core.ComputeClient(config)
+blockstorage = oci.core.BlockstorageClient(config)
+object_storage = oci.object_storage.ObjectStorageClient(config)
+
+compartment_id = config.get("tenancy")
+namespace = object_storage.get_namespace().data
+bucket = "agent-change-log"
+
+instances = compute.list_instances(compartment_id=compartment_id).data
+volumes = blockstorage.list_volumes(compartment_id=compartment_id).data
+
+snapshot = {
+    "timestamp": datetime.datetime.utcnow().isoformat(),
+    "instances": [{"id": i.id, "name": i.display_name, "shape": i.shape, "state": i.lifecycle_state} for i in instances],
+    "volumes": [{"id": v.id, "name": v.display_name, "size_gb": v.size_in_gbs, "state": v.lifecycle_state} for v in volumes],
+}
+
+try:
+    prev_obj = object_storage.get_object(namespace, bucket, "latest_snapshot.json")
+    previous = json.loads(prev_obj.data.text)
+except Exception:
+    previous = None
+
+diff = {"new_or_changed": [], "removed": []}
+if previous:
+    prev_ids = {i["id"]: i for i in previous["instances"] + previous["volumes"]}
+    curr_ids = {i["id"]: i for i in snapshot["instances"] + snapshot["volumes"]}
+    for rid, item in curr_ids.items():
+        if rid not in prev_ids or prev_ids[rid] != item:
+            diff["new_or_changed"].append(item)
+    for rid in prev_ids:
+        if rid not in curr_ids:
+            diff["removed"].append(prev_ids[rid])
+
+object_storage.put_object(namespace, bucket, "latest_snapshot.json", json.dumps(snapshot).encode())
+object_storage.put_object(namespace, bucket, f"snapshots/{snapshot['timestamp']}.json", json.dumps(snapshot).encode())
+
+with open("last_diff.json", "w") as f:
+    json.dump(diff, f)
+
+print(json.dumps(diff, indent=2))
+```
+Step 5 — LLM Summary Script
+
+Check available models first
+
+```
+oci generative-ai model list --compartment-id $COMPARTMENT_ID --query "data[].{name:\"display-name\", id:id}" --output table
+```
+``~/oci-agent/summarize.py:``
+
+```
+import oci, json
+
+config = oci.config.from_file()
+compartment_id = config.get("tenancy")
+
+with open("last_diff.json") as f:
+    diff = json.load(f)
+
+if not diff["new_or_changed"] and not diff["removed"]:
+    print("No changes detected.")
+    with open("summary.txt", "w") as f:
+        f.write("No changes detected.")
+    exit()
+
+client = oci.generative_ai_inference.GenerativeAiInferenceClient(
+    config=config,
+    service_endpoint="https://inference.generativeai.us-chicago-1.oci.oraclecloud.com"
+)
+
+prompt = f"""Summarize the following OCI infrastructure changes in plain English,
+grouped by resource type, highlighting anything risky (terminated instances,
+shrunk volumes, unexpected shape changes):
+
+{json.dumps(diff, indent=2)}
+"""
+
+chat_request = oci.generative_ai_inference.models.CohereChatRequest(
+    message=prompt, max_tokens=500, temperature=0.2
+)
+chat_detail = oci.generative_ai_inference.models.ChatDetails(
+    compartment_id=compartment_id,
+    serving_mode=oci.generative_ai_inference.models.OnDemandServingMode(
+        model_id="cohere.command-r-plus"
+    ),
+    chat_request=chat_request
+)
+
+response = client.chat(chat_detail)
+summary = response.data.chat_response.text
+print(summary)
+
+with open("summary.txt", "w") as f:
+    f.write(summary)
+```
+Step 6 — Store Summary Output
+
+``~/oci-agent/store_output.py:``
+
+```
+import oci, datetime
+
+config = oci.config.from_file()
+object_storage = oci.object_storage.ObjectStorageClient(config)
+namespace = object_storage.get_namespace().data
+bucket = "agent-change-log"
+
+with open("summary.txt", "rb") as f:
+    content = f.read()
+
+ts = datetime.datetime.utcnow().isoformat()
+object_storage.put_object(namespace, bucket, f"summaries/{ts}.txt", content)
+print(f"Stored summary at summaries/{ts}.txt")
+```
+
+Step 7 — Chain It All Together
+
+``~/oci-agent/run_agent.sh:``
+
+```
+#!/bin/bash
+cd ~/oci-agent
+python3 snapshot.py
+python3 summarize.py
+python3 store_output.py
+```
+```
+chmod +x run_agent.sh
+./run_agent.sh
+```
+
+Step 8 — Test It
+
+1. Make a real change (resize a volume, stop/start an instance).
+2. Run ```./run_agent.sh``` again.
+3. Check ```summary.txt``` — it should describe exactly what changed.
+4. Confirm in Object Storage: ``oci os object list --bucket-name agent-change-log``
+
+Step 9 — Move from Manual to Automated
+
+Cloud Shell is for building/testing only — it times out and isn't meant to run 24/7. To automate:
+
+<img width="938" height="212" alt="image" src="https://github.com/user-attachments/assets/2e848679-b6a4-438a-b726-6f07c6b3d62e" />
+
+To deploy as a Function from Cloud Shell (already has fn CLI installed):
+
+```
+fn init --runtime python agent-fn
+# merge snapshot.py + summarize.py + store_output.py logic into agent-fn/func.py
+fn -v deploy --app agent-app
+```
+
+```
+Then wire an Events rule (Console → Developer Services → Events) to invoke this Function on Instance - Update, Volume - Update/Attach/Detach, and Audit events.
+```
+
+
+
+
