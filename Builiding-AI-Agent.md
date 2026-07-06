@@ -16,9 +16,13 @@ export COMPARTMENT_ID=$(oci iam compartment list --query "data[0].id" --raw-outp
 export NAMESPACE=$(oci os ns get --raw-output)
 export BUCKET_NAME="agent-change-log"
 ```
+<img width="958" height="251" alt="image" src="https://github.com/user-attachments/assets/3b883879-6095-42cb-82fe-b3b0a6fd1e03" />
+
 ```
 mkdir -p ~/oci-agent && cd ~/oci-agent
 ```
+<img width="413" height="49" alt="image" src="https://github.com/user-attachments/assets/5ac61514-a498-4bf6-a372-562f82a03325" />
+
 Cloud Shell is already authenticated as your user — no API keys needed.
 
 Step 2 — Storage Layer
@@ -26,6 +30,8 @@ Step 2 — Storage Layer
 ```
 oci os bucket create --compartment-id $COMPARTMENT_ID --name $BUCKET_NAME
 ```
+<img width="776" height="355" alt="image" src="https://github.com/user-attachments/assets/45296733-23c7-4da6-91f1-ec5ec3e9665d" />
+
 This bucket holds:
 
 * latest_snapshot.json — most recent full state
@@ -45,6 +51,10 @@ Policy statement (apply via Console → Identity → Policies, or oci iam policy
 Allow group agent-readonly-grp to inspect all-resources in compartment <compartment-name>
 Allow group agent-readonly-grp to manage objects in compartment <compartment-name> where target.bucket.name='agent-change-log'
 ```
+
+<img width="956" height="446" alt="image" src="https://github.com/user-attachments/assets/73a43181-8529-44fd-8ba5-4bb31ef6cda1" />
+<img width="761" height="421" alt="image" src="https://github.com/user-attachments/assets/df978478-ec8e-4676-b2a0-2a898967e728" />
+
 Step 4 — Snapshot + Diff Script
 
 ```
@@ -93,6 +103,9 @@ with open("last_diff.json", "w") as f:
 
 print(json.dumps(diff, indent=2))
 ```
+<img width="582" height="350" alt="image" src="https://github.com/user-attachments/assets/66e629f6-e267-4d23-9ea6-b5fd67f34af9" />
+<img width="604" height="233" alt="image" src="https://github.com/user-attachments/assets/c753c1cb-5341-4203-aa30-2b9571aa9693" />
+
 Step 5 — LLM Summary Script
 
 Check available models first
