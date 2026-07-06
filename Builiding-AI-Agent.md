@@ -196,12 +196,21 @@ chmod +x run_agent.sh
 ./run_agent.sh
 ```
 
+<img width="360" height="181" alt="image" src="https://github.com/user-attachments/assets/5d0833f6-a5f6-4a6f-b7e7-f3a8aa3b6a27" />
+
 Step 8 — Test It
 
 1. Make a real change (resize a volume, stop/start an instance).
 2. Run ```./run_agent.sh``` again.
 3. Check ```summary.txt``` — it should describe exactly what changed.
 4. Confirm in Object Storage: ``oci os object list --bucket-name agent-change-log``
+
+<img width="746" height="162" alt="image" src="https://github.com/user-attachments/assets/8e2c6cd0-72e5-4309-9b6c-85fd43b80f97" />
+<img width="479" height="118" alt="image" src="https://github.com/user-attachments/assets/ad0d35ed-8a95-47f5-b039-1ad42b56ca1c" />
+<img width="935" height="38" alt="image" src="https://github.com/user-attachments/assets/75a9769f-14ad-49cb-887d-78eaf0b8a667" />
+<img width="721" height="80" alt="image" src="https://github.com/user-attachments/assets/f74297d7-93de-463d-9145-1a25e1c4fae9" />
+<img width="496" height="131" alt="image" src="https://github.com/user-attachments/assets/a72d4a95-9c6e-4eb3-9931-258f94d1c4c6" />
+<img width="937" height="37" alt="image" src="https://github.com/user-attachments/assets/a3377a2e-98d8-4f51-a5da-1d98d8dfb5d6" />
 
 Step 9 — Move from Manual to Automated
 
@@ -216,6 +225,7 @@ fn init --runtime python agent-fn
 # merge snapshot.py + summarize.py + store_output.py logic into agent-fn/func.py
 fn -v deploy --app agent-app
 ```
+<img width="278" height="35" alt="image" src="https://github.com/user-attachments/assets/bc82abee-969f-4df7-bb52-eb05a9313ddb" />
 
 ```
 Then wire an Events rule (Console → Developer Services → Events) to invoke this Function on Instance - Update, Volume - Update/Attach/Detach, and Audit events.
