@@ -27,6 +27,14 @@ Cloud Shell is already authenticated as your user — no API keys needed.
 
 Step 2 — Storage Layer
 
+Why does the agent need a bucket?
+Our agent performs change detection by comparing:
+
+* Current OCI state (instances, volumes, configurations)
+* Previous OCI state (last snapshot)
+
+Without storing previous snapshots somewhere, the agent has nothing to compare against.
+
 ```
 oci os bucket create --compartment-id $COMPARTMENT_ID --name $BUCKET_NAME
 ```
@@ -35,8 +43,30 @@ oci os bucket create --compartment-id $COMPARTMENT_ID --name $BUCKET_NAME
 This bucket holds:
 
 * latest_snapshot.json — most recent full state
+
+   Purpose: Current baseline state
+
+   * Contains the most recent complete inventory of OCI resources.
+   * Used as the reference when the agent runs again.
+   * Avoids searching through historical files to find the latest state.
+
 * snapshots/<timestamp>.json — historical snapshots
+
+Benefits:
+
+         * Audit trail of infrastructure changes
+         * Ability to investigate when a change occurred
+         * Recovery of previous configurations
+         * Compliance and operational reporting
+         * Instead of keeping only the newest snapshot, you preserve the full history.
+
 * summaries/<timestamp>.txt — LLM-generated change summaries
+
+Benefits:
+
+        * Quickly understand changes without reading raw JSON
+        * Suitable for emails, tickets, dashboards, or audits
+        * Easier for operations teams and managers to review      
 
 Step 3 — Access Control (read-only agent identity, optional but recommended)
 
@@ -105,6 +135,12 @@ print(json.dumps(diff, indent=2))
 ```
 <img width="582" height="350" alt="image" src="https://github.com/user-attachments/assets/66e629f6-e267-4d23-9ea6-b5fd67f34af9" />
 <img width="604" height="233" alt="image" src="https://github.com/user-attachments/assets/c753c1cb-5341-4203-aa30-2b9571aa9693" />
+
+It queries OCI and captures:
+
+Compute instances
+Block volumes
+Their attributes (name, shape, state, size, etc.)
 
 Step 5 — LLM Summary Script
 
