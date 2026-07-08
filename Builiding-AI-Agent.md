@@ -216,6 +216,10 @@ object_storage.put_object(namespace, bucket, f"summaries/{ts}.txt", content)
 print(f"Stored summary at summaries/{ts}.txt")
 ```
 
+* Loads OCI credentials.
+* Creates an Object Storage client.
+* Allows the agent to upload files to an OCI bucket.
+
 Step 7 — Chain It All Together
 
 ``~/oci-agent/run_agent.sh:``
@@ -264,9 +268,49 @@ fn -v deploy --app agent-app
 <img width="278" height="35" alt="image" src="https://github.com/user-attachments/assets/bc82abee-969f-4df7-bb52-eb05a9313ddb" />
 
 ```
+OCI Scheduler
+      │
+      ▼
+OCI Function (agent-fn)
+      │
+      ├─ Collect OCI inventory
+      │
+      ├─ Compare with previous snapshot
+      │
+      ├─ Generate summary using OCI Generative AI
+      │
+      └─ Store summary in Object Storage
+      │
+      ▼
+Historical summaries bucket
+```
+
+```
 Then wire an Events rule (Console → Developer Services → Events) to invoke this Function on Instance - Update, Volume - Update/Attach/Detach, and Audit events.
 ```
 
 
+### Flow chart
 
+```
+OCI Resources
+      │
+      ▼
+Snapshot Collection
+      │
+      ▼
+Diff Detection
+(last_diff.json)
+      │
+      ▼
+Generative AI Summary
+(summary.txt)
+      │
+      ▼
+Object Storage Archive
+(summaries/<timestamp>.txt)
+      │
+      ▼
+Email / Slack / Teams / Dashboard
+```
 
