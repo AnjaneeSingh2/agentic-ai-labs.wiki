@@ -11,8 +11,10 @@
                    │ OCI Notifications│ (optional, on change)
                    └────────────────┘
 ```
+Let's set up the API Connectivity
 
 <img width="431" height="218" alt="image" src="https://github.com/user-attachments/assets/1391dfd1-c14a-4ed2-b229-a5829f801986" />
+
 <img width="668" height="334" alt="image" src="https://github.com/user-attachments/assets/56755cc7-67b3-4f14-b2b4-9d307050b743" />
 
 Now, downloaded snapshot.py from claude and uploaded on cloud shell.
@@ -416,6 +418,8 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
+Now, lets run the snapshot.py command to run and validate our script
+
 <img width="525" height="278" alt="image" src="https://github.com/user-attachments/assets/fb1fcba0-daf2-41e5-96f8-0ec70b9199e6" />
 
 ```
@@ -460,4 +464,8 @@ oci fn application create \
   --subnet-ids 'ocid1.subnet.oc1.iad.aaaaaaaals6ocl4w37rnyoj4ay75eep2dtx27haqkv66jvuwewgec7fbhiua'
 ```
 <img width="596" height="358" alt="image" src="https://github.com/user-attachments/assets/0eab3694-3929-4fdf-882f-b9263d3ff395" />
+
+Have query on.
+<img width="637" height="344" alt="image" src="https://github.com/user-attachments/assets/19cbae05-e407-4de0-af5a-40ab608d0071" />
+
 
