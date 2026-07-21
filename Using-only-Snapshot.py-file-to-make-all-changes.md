@@ -448,15 +448,15 @@ Now, let's verify from cloudshell.
 
 Now let,s schedule it
 
-1. Get your subnet OCID
+```
+mkdir snapshot-func && cd snapshot-func
+```
+```
+fn init --runtime python snapshot-func
+```
+<img width="431" height="48" alt="image" src="https://github.com/user-attachments/assets/64344243-6970-4d43-b31f-090d26d62276" />
 
-```
-oci network subnet list \
-  --compartment-id ocid1.compartment.oc1..aaaaaaaaun26deael5vk6j6lz2wovda56x7hepw56j66oqkpj5mzoud55gwq
-  --query "data[].{name:\"display-name\", id:id}" \
-  --output table
-```
-2. Enable the Functions application
+1. Enable the Functions application
 ```
 oci fn application create \
   --compartment-id ocid1.compartment.oc1..aaaaaaaaun26deael5vk6j6lz2wovda56x7hepw56j66oqkpj5mzoud55gwq \
@@ -465,7 +465,9 @@ oci fn application create \
 ```
 <img width="596" height="358" alt="image" src="https://github.com/user-attachments/assets/0eab3694-3929-4fdf-882f-b9263d3ff395" />
 
-Have query on.
-<img width="637" height="344" alt="image" src="https://github.com/user-attachments/assets/19cbae05-e407-4de0-af5a-40ab608d0071" />
+2. Deploy it
 
+```
+fn -v deploy --app snapshot-app
+```
 
