@@ -448,26 +448,53 @@ Now, let's verify from cloudshell.
 
 Now let,s schedule it
 
-```
-mkdir snapshot-func && cd snapshot-func
-```
-```
-fn init --runtime python snapshot-func
-```
-<img width="431" height="48" alt="image" src="https://github.com/user-attachments/assets/64344243-6970-4d43-b31f-090d26d62276" />
+Let's create function from console because our cloudshell doesn't support architecture X86_64, because of which we're getting error while deploying function.
 
-1. Enable the Functions application
-```
-oci fn application create \
-  --compartment-id ocid1.compartment.oc1..aaaaaaaaun26deael5vk6j6lz2wovda56x7hepw56j66oqkpj5mzoud55gwq \
-  --display-name oci-change-tracker-app \
-  --subnet-ids 'ocid1.subnet.oc1.iad.aaaaaaaals6ocl4w37rnyoj4ay75eep2dtx27haqkv66jvuwewgec7fbhiua'
-```
-<img width="596" height="358" alt="image" src="https://github.com/user-attachments/assets/0eab3694-3929-4fdf-882f-b9263d3ff395" />
+<img width="940" height="292" alt="image" src="https://github.com/user-attachments/assets/40783c76-a56b-4a5f-b7d4-b35631d4c18e" />
 
-2. Deploy it
+### steps to create function from console.
+
+1. Console → hamburger menu (☰) → Developer Services → Functions → Applications
+
+Click Create Application
+
+Fill in:
+
+Name: e.g. snapshot-app (letters, numbers, hyphens only — no spaces)
+Compartment: select the compartment you want it in
+VCN: select your existing VCN (or click the link to create one if you don't have one)
+Subnets: pick a public or private subnet within that VCN
+Shape (architecture): choose Generic X86 
+
+Click Create
+
+2. Confirm it's created
+
+You'll land on the Application's detail page. It'll show 0 Functions — that's expected, since the Application itself is just the container/network shell.
+
+3. Get the Cloud Shell Function setup setup commands
+
+<img width="762" height="292" alt="image" src="https://github.com/user-attachments/assets/b48bcad8-a41d-4922-b523-44512f821a9f" />
+<img width="749" height="297" alt="image" src="https://github.com/user-attachments/assets/4419a594-5f3c-488d-8b7f-d4fa31140887" />
+<img width="539" height="80" alt="image" src="https://github.com/user-attachments/assets/534d73d7-0a8f-4149-887d-972dfc58f81c" />
 
 ```
-fn -v deploy --app snapshot-app
+fn init --runtime java hello-java
 ```
+```
+fn -v deploy --app oci-change-tracker-app
+```
+<img width="935" height="316" alt="image" src="https://github.com/user-attachments/assets/14c4b14f-aed6-4bd4-82cb-aee849115e5e" />
 
+```
+fn invoke oci-change-tracker-app hello-java
+```
+<img width="542" height="43" alt="image" src="https://github.com/user-attachments/assets/3a0e886a-1973-4f45-b508-d8070eefc7e4" />
+
+func.py — this is the actual entry point OCI Functions calls. When someone (or the scheduler) invokes your function, OCI runs handler(ctx, data) inside this file. It's the "front door." Your snapshot.py has no idea it's running inside OCI Functions — func.py is the adapter that receives the invocation, calls your snapshot.py logic, and returns a response in the format Functions expects.
+
+requirements.txt — this tells the build process which Python packages to pip install into the container image. Docker builds a fresh, isolated environment — none of the packages installed in your Cloud Shell session carry over. If snapshot.py does something like import oci or import requests and that package isn't listed here, the function will deploy fine (build doesn't check your code) but crash at runtime with ModuleNotFoundError the moment it actually runs snapshot.py.
+
+func.yaml — metadata: function name, runtime, entrypoint, memory/timeout config. Fn CLI generated this automatically; you usually don't need to touch it unless you want to change memory limits or timeout.
+
+snapshot.py — your actual business logic, untouched. It's just sitting in the folder so it gets copied into the image and becomes importable by func.py.
