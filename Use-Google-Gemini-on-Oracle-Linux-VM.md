@@ -1,4 +1,4 @@
-Get API Key
+Get API Key from https://aistudio.google.com
 
 <img width="956" height="448" alt="image" src="https://github.com/user-attachments/assets/a03fd287-6ca4-4c56-9398-7f72af6f899c" />
 
@@ -72,3 +72,4 @@ gemini
 
 <img width="884" height="245" alt="image" src="https://github.com/user-attachments/assets/5ce973ea-fb79-43ee-b88d-b55b7bbafc86" />
 <img width="976" height="279" alt="image" src="https://github.com/user-attachments/assets/99eee4f5-fe78-49e2-a2c9-079ee22176be" />
+<img width="1219" height="529" alt="image" src="https://github.com/user-attachments/assets/78c1ef45-5fac-46b8-b9a1-f7033d413a21" />
