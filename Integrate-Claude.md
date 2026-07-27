@@ -43,9 +43,10 @@ source ~/.bashrc
 
 Step 5- To login in claude inside cloud shell
 
-``
+```
 claude
 ```
+
 <img width="862" height="357" alt="image" src="https://github.com/user-attachments/assets/5732aa49-3bf7-4215-afd8-60e034b85680" />
 <img width="896" height="341" alt="image" src="https://github.com/user-attachments/assets/aea55662-8e44-4ea5-a68a-f0e72b570663" />
 
