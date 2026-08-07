@@ -33,5 +33,9 @@ Verified our function running
 <img width="833" height="203" alt="image" src="https://github.com/user-attachments/assets/a848414a-8274-4bca-ae99-065743ef8097" />
 <img width="365" height="133" alt="image" src="https://github.com/user-attachments/assets/1b59f35c-441e-418f-976e-7f98a48c7632" />
 
+logs -
+
+<img width="716" height="315" alt="image" src="https://github.com/user-attachments/assets/b0b65b27-5a18-4f06-bd5d-b94db85ec78a" />
+
 
 
