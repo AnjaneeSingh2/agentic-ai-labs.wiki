@@ -19,9 +19,10 @@ Let's set up the API Connectivity
 
 Now, downloaded snapshot.py from claude and uploaded on cloud shell.
 
-```
 vi snapshot.py
 
+
+```
 #!/usr/bin/env python3
 """
 snapshot.py
