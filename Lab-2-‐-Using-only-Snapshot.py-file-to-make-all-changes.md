@@ -449,48 +449,35 @@ Now, let's verify from cloudshell.
 
 Now let,s schedule it
 
-Let's create function from console because our cloudshell doesn't support architecture X86_64, because of which we're getting error while deploying function.
+Let's create function 
 
-<img width="940" height="292" alt="image" src="https://github.com/user-attachments/assets/40783c76-a56b-4a5f-b7d4-b35631d4c18e" />
+ 1. Network — no VCN exists; a function needs a subnet. Console wizard, or CLI in a collapsed section.
+ 2. Create snapshot-app — the Functions application.
+ 3. Auth token — OCIR push needs one, not your password. I did not run this; it prints a secret shown only once, so generate it yourself.
+ 4. Configure fn CLI — your context exists but registry is empty. Docker login is idsna7fjvtua/www.anjanee@gmail.com (I checked you're not federated, so no domain prefix).
+ 5. fn -v deploy --app snapshot-app — and capture FUNC_OCID.
+ 6. fn config function ... — including RETENTION_DAYS=7, the history window.
+ 7. Dynamic group + policy — the function runs as a resource principal.
+ 8. fn invoke manually — before touching schedules.
+ 9. The four schedules — 0/15/30/45 * * * *, action START_RESOURCE.
+ 10. Policy per schedule — using the OCIDs from step 9.
+ 11. Verify the cadence via work requests and bucket timestamps.
+ 12. Mirror logs locally with fetch_logs.py.
 
-### steps to create function from console.
+ Plus troubleshooting and undo sections.
 
-1. Console → hamburger menu (☰) → Developer Services → Functions → Applications
+ Three things that will bite you
 
-Click Create Application
+ Step 8 before step 9. Test fn invoke manually first. An IAM failure and a scheduling failure produce very different symptoms, and debugging both at once is miserable.
 
-Fill in:
+ Step 10 is the classic failure. Each schedule acts under its own principal, so that policy needs the schedule OCIDs and can't be written until step 9 finishes. Skip it and the schedules show ACTIVE, fire exactly on time, and every invocation is silently rejected
+  — no error anywhere obvious.
 
-Name: e.g. snapshot-app (letters, numbers, hyphens only — no spaces)
-Compartment: select the compartment you want it in
-VCN: select your existing VCN (or click the link to create one if you don't have one)
-Subnets: pick a public or private subnet within that VCN
-Shape (architecture): choose Generic X86 
+  inspect compartments in tenancy is needed even for a non-recursive scan. Boot volumes are listed per availability domain, and the AD lookup requires it. Easy to omit as "recursive-only".
 
-Click Create
+ One caveat on my policy statements: I scoped them to in tenancy to keep the guide working in your root compartment. That's broader than ideal — for production, create a dedicated compartment and scope to it.
 
-2. Confirm it's created
-
-You'll land on the Application's detail page. It'll show 0 Functions — that's expected, since the Application itself is just the container/network shell.
-
-3. Get the Cloud Shell Function setup setup commands
-
-<img width="762" height="292" alt="image" src="https://github.com/user-attachments/assets/b48bcad8-a41d-4922-b523-44512f821a9f" />
-<img width="749" height="297" alt="image" src="https://github.com/user-attachments/assets/4419a594-5f3c-488d-8b7f-d4fa31140887" />
-<img width="539" height="80" alt="image" src="https://github.com/user-attachments/assets/534d73d7-0a8f-4149-887d-972dfc58f81c" />
-
-```
-fn init --runtime java hello-java
-```
-```
-fn -v deploy --app oci-change-tracker-app
-```
-<img width="935" height="316" alt="image" src="https://github.com/user-attachments/assets/14c4b14f-aed6-4bd4-82cb-aee849115e5e" />
-
-```
-fn invoke oci-change-tracker-app hello-java
-```
-<img width="542" height="43" alt="image" src="https://github.com/user-attachments/assets/3a0e886a-1973-4f45-b508-d8070eefc7e4" />
+ deploy.sh still automates steps 5, 6, 9 and prints step 10's statements, if you'd rather not do those by hand.
 
 func.py — this is the actual entry point OCI Functions calls. When someone (or the scheduler) invokes your function, OCI runs handler(ctx, data) inside this file. It's the "front door." Your snapshot.py has no idea it's running inside OCI Functions — func.py is the adapter that receives the invocation, calls your snapshot.py logic, and returns a response in the format Functions expects.
 
