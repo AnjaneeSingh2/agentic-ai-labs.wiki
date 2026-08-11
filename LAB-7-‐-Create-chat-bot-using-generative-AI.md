@@ -26,3 +26,14 @@ The routing LLM choice you asked about earlier also carries its own separate cos
 <img width="945" height="454" alt="image" src="https://github.com/user-attachments/assets/cad1bf67-3c5b-4296-97ef-5fb06ce14ce2" />
 <img width="959" height="344" alt="image" src="https://github.com/user-attachments/assets/ab31adeb-9e4f-49de-992c-d8a6afec3a7c" />
 
+Finally bot answers my questions...
+
+<img width="956" height="295" alt="image" src="https://github.com/user-attachments/assets/e73c9814-2cfa-43cc-9625-5077b159f1d4" />
+<img width="473" height="94" alt="image" src="https://github.com/user-attachments/assets/eeed3e0c-5ec4-4602-88be-2849a35e3ab1" />
+<img width="491" height="104" alt="image" src="https://github.com/user-attachments/assets/eefc5027-8170-4c88-8a2f-45be1eeb939b" />
+<img width="239" height="222" alt="image" src="https://github.com/user-attachments/assets/087e94f9-4672-4f72-bba8-ab8a49872741" />
+<img width="957" height="413" alt="image" src="https://github.com/user-attachments/assets/c545dcf5-edd6-4377-b272-5da8db982cd0" />
+<img width="557" height="98" alt="image" src="https://github.com/user-attachments/assets/e544a1ee-a808-4b33-9ed7-eb05b91dbe42" />
+
+
+
