@@ -181,3 +181,106 @@ Step 3- Let's connect our chat with our agent and endpoint
 
 
 PHASE 4- Run the Python Script Directly on Linux and Generate Output Independently.
+
+Step 1- Create directory
+
+```
+mkdir -p ~/.oci && chmod 700 ~/.oci
+```
+```
+cd ~/.oci
+```
+Step 2- Generate a new key pair
+
+```
+openssl genrsa -out oci_api_key.pem 2048
+```
+```
+chmod 600 oci_api_key.pem
+```
+```
+openssl rsa -pubout -in oci_api_key.pem -out oci_api_key_public.pem
+```
+<img width="620" height="116" alt="image" src="https://github.com/user-attachments/assets/0faff859-08e4-4c22-927d-496c9d931def" />
+
+Step 3- Compute the fingerprint
+
+```
+openssl rsa -pubout -outform DER -in ~/.oci/oci_api_key.pem 2>/dev/null | openssl md5 -c
+```
+<img width="719" height="163" alt="image" src="https://github.com/user-attachments/assets/899a547b-a405-41fc-a91e-b3f8d33149ed" />
+
+Step 4- Register the public key in Console
+
+```
+cat ~/.oci/oci_api_key_public.pem
+```
+
+<img width="439" height="138" alt="image" src="https://github.com/user-attachments/assets/1644b398-42f8-41e1-9815-22f9fbbd5c49" />
+<img width="725" height="301" alt="image" src="https://github.com/user-attachments/assets/fd90b36b-104e-4ba4-b1d0-18fc6524a0b9" />
+
+Step 5- Write the config file
+
+```
+cat > ~/.oci/config << 'EOF'
+[DEFAULT]
+user=ocid1.user.oc1..aaaaaaaazzq35j3nxcncpmcl4upyj5etuzqor7qso2yemuptdgraf3qjpo6q
+fingerprint=74:53:95:ee:02:bd:ae:41:37:09:45:d3:bb:47:3f:27
+tenancy=ocid1.tenancy.oc1..aaaaaaaabu6k373dxjtdouaasv5gsg2ra2eqgftnmy52sf7ozj2wytiwjdyq
+region=us-ashburn-1
+key_file=/root/.oci/oci_api_key.pem
+EOF
+```
+```
+chmod 600 ~/.oci/config
+```
+```
+cat ~/.oci/config
+```
+<img width="543" height="194" alt="image" src="https://github.com/user-attachments/assets/e8a7fc4c-0e62-4b7b-9795-982e3fd88b32" />
+
+Step 6- Test authentication
+
+```
+python3 -c "
+import oci
+config = oci.config.from_file()
+identity = oci.identity.IdentityClient(config)
+user = identity.get_user(config['user']).data
+print('Auth works. Logged in as:', user.name)
+"
+````
+<img width="382" height="104" alt="image" src="https://github.com/user-attachments/assets/4fb6da0c-b06e-46bc-a1c5-a2be2a650f0a" />
+
+Step 7- Install python package
+
+```
+dnf install -y python3-pip
+```
+<img width="950" height="451" alt="image" src="https://github.com/user-attachments/assets/d3907fb4-fa7e-469d-b9a8-ba8d0699af3a" />
+
+Step 8- Run our independent python file to fetch data
+
+```
+export COMPARTMENT_ID="ocid1.tenancy.oc1..aaaaaaaabu6k373dxjtdouaasv5gsg2ra2eqgftnmy52sf7ozj2wytiwjdyq"
+```
+```
+export AGENT_ENDPOINT_ID=ocid1.genaiagentendpoint.oc1.iad.amaaaaaah2vcsdqa3x6hrkuj4lzla2piqeps4elhm36ryi7xxvcpr5ssfhxq
+```
+```
+export agent=ocid1.genaiagent.oc1.iad.amaaaaaah2vcsdqacj4ggtb3avah7huglqi2uwpzij6goyfhs3h5mkykqirq
+```
+
+```
+python3 ask_oci_agent.py
+```
+
+Our python file (ask_oci_agent.py) can independently fetch data
+
+<img width="939" height="181" alt="image" src="https://github.com/user-attachments/assets/d69ea041-f43f-4365-b18e-ffbe42b9191c" />
+<img width="419" height="50" alt="image" src="https://github.com/user-attachments/assets/29bed6bd-c8c3-4e61-bb35-16bd672a1b44" />
+<img width="958" height="100" alt="image" src="https://github.com/user-attachments/assets/75438279-f5c8-4eed-992f-a8019ae11754" />
+<img width="945" height="77" alt="image" src="https://github.com/user-attachments/assets/17b425f1-b71e-42ac-9e58-06adeb94e70f" />
+<img width="944" height="130" alt="image" src="https://github.com/user-attachments/assets/166a2f98-463f-416f-92df-e9aa75b61174" />
+
+
