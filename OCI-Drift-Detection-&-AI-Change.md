@@ -109,3 +109,75 @@ Create it's data source
 <img width="762" height="442" alt="image" src="https://github.com/user-attachments/assets/ed4e5376-e67b-4959-a6af-261afe50294d" />
 <img width="959" height="390" alt="image" src="https://github.com/user-attachments/assets/c878ef94-fa21-4d91-9a36-8c3e05193b1c" />
 
+Our Knowledge base has been created
+
+<img width="958" height="247" alt="image" src="https://github.com/user-attachments/assets/076d38c1-c193-41e2-b8f9-7cf83c6effba" />
+
+Step 2 - Create an agent
+
+<img width="732" height="443" alt="image" src="https://github.com/user-attachments/assets/e136d3f1-e8c4-48a8-9b48-bb26d8ef7c62" />
+<img width="652" height="439" alt="image" src="https://github.com/user-attachments/assets/e9577850-0da8-4c52-82b5-ea7bdc0b86d1" />
+
+In OCI Generative AI Agents, the Routing LLM decides which tool, knowledge base, or action should handle a user's query. The options in your screenshot determine what model is used for that routing decision.
+
+1. **Default (Llama 3.3 70B)**
+
+* Oracle-managed routing model.
+* No additional endpoint management required.
+* Good balance of accuracy, performance, and cost.
+* Automatically determines whether to:
+  * Answer directly
+  * Search the knowledge base
+  * Invoke tools/actions
+  * Route to other agents
+
+Use when: You're building a standard knowledge-based assistant like your OCI Change Tracker Agent.
+
+2. **Generative AI Model**
+
+* Uses a model available within OCI Generative AI service.
+* You explicitly choose a model instead of the Oracle default.
+* Gives more control over routing behavior.
+
+Use when: Your organization has standardized on a specific OCI-hosted foundation model.
+
+3. **Generative AI Endpoint**
+
+* Uses a dedicated model endpoint that you deploy and manage.
+* Can point to:
+   * Fine-tuned models
+   * Custom-hosted models
+   * Specialized routing models
+
+Use when:
+
+* You need custom routing logic.
+* You have a fine-tuned model.
+* Enterprise governance requires use of specific approved endpoints.
+
+Add a tool
+
+<img width="758" height="349" alt="image" src="https://github.com/user-attachments/assets/abe76cd4-0c50-4196-afe5-3e4366e7ff28" />
+<img width="746" height="323" alt="image" src="https://github.com/user-attachments/assets/2ad5a9d6-c1d6-4cb0-81f6-78a11e305de9" />
+<img width="736" height="280" alt="image" src="https://github.com/user-attachments/assets/74f48463-0b22-4531-bef2-1d6ed6e407ad" />
+<img width="879" height="251" alt="image" src="https://github.com/user-attachments/assets/7896efc3-51c7-4900-a082-f97ef2b97ad0" />
+
+Setup agent endpoint
+
+<img width="959" height="448" alt="image" src="https://github.com/user-attachments/assets/3a8cf00d-718f-4845-bf3f-e0031d28898f" />
+<img width="941" height="299" alt="image" src="https://github.com/user-attachments/assets/1a124334-6984-44ef-ace8-aa52c6184467" />
+<img width="946" height="414" alt="image" src="https://github.com/user-attachments/assets/107d76e0-2dd7-4f6b-ab54-b49aeff1f613" />
+<img width="958" height="484" alt="image" src="https://github.com/user-attachments/assets/72b4eb89-4afc-41b0-b728-e4e23e4daa50" />
+
+Our agent has been created
+
+<img width="956" height="245" alt="image" src="https://github.com/user-attachments/assets/2ea1cbce-49de-4248-b2f2-afe406eaca34" />
+
+Step 3- Let's connect our chat with our agent and endpoint
+
+<img width="696" height="483" alt="image" src="https://github.com/user-attachments/assets/efded7b8-e968-49af-9108-770c07536445" />
+<img width="956" height="481" alt="image" src="https://github.com/user-attachments/assets/597a8043-179d-49a5-a6cc-4d8f00904b95" />
+<img width="953" height="411" alt="image" src="https://github.com/user-attachments/assets/075b6587-40bb-4d81-952c-2819a718781e" />
+
+
+PHASE 4- Run the Python Script Directly on Linux and Generate Output Independently.
