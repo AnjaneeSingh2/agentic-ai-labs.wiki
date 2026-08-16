@@ -1,3 +1,5 @@
+supporting script for gen ai - https://drive.google.com/drive/u/0/my-drive
+
 ## Phase 1 - Let's create or object storage bucket and try to extract tenancy data using python file.
 
 Step 1- Export the path for our tenancy, bucket and region.
