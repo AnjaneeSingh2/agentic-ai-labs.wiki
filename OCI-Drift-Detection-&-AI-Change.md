@@ -290,4 +290,40 @@ Our python file (ask_oci_agent.py) can independently fetch data
 <img width="945" height="77" alt="image" src="https://github.com/user-attachments/assets/17b425f1-b71e-42ac-9e58-06adeb94e70f" />
 <img width="944" height="130" alt="image" src="https://github.com/user-attachments/assets/166a2f98-463f-416f-92df-e9aa75b61174" />
 
+## Phase 5- Save tokens from asking irrelevant questions
+
+When managing **Oracle Cloud Infrastructure (OCI)** compute and storage through AI chatbots or LLM-driven tools (like OCI Generative AI, LangChain integrations, or custom CLI scripts), saving tokens is essential for operational precision, speed, and cost control.
+
+* **Lower OCI Generative AI Costs**: When invoking OCI Generative AI models via OCI SDKs, REST APIs, or OCI Functions, charges are billed per transaction based on input and output token counts. Eliminating unnecessary chat buffer keeps your OCI service usage costs strictly tied to actual infrastructure tasks.
+* **Higher Technical Precision for Complex Architectures**: OCI configurations require strict parameters (e.g., compartment OCIDs, VCN subnet IDs, IAM policy syntax, Block Volume IOPS settings). Irrelevant context increases prompt noise, which can lead to hallucinated CLI commands (oci compute instance launch), invalid policy syntax, or incorrect shape configurations (like misconfiguring OCI Flex shapes).
+* **Faster Infrastructure Operations**: In automation workflows or real-time troubleshooting (e.g., diagnosing an unmounted Block Volume or adjusting an OCI Autoscaling group), long conversational contexts increase processing latency. Direct prompts yield faster responses, reducing execution delays in your deployment pipelines.
+
+As I had given clear routing instruction to our agent it stopped answering irrelevant questions which can help us to safe token
+
+```
+You are a compute and storage assistant for this OCI compartment. Only answer questions about compute instances, block volumes, boot volumes, and volume attachments. If the knowledge base returns no relevant results for a question, or if the question is about any other topic (networking, VCNs, subnets, IAM, databases, load balancers, general OCI knowledge, or anything unrelated to compute/storage), do not use your own general knowledge or suggest CLI/API commands. Instead, respond only with: "This question is outside my supported scope, which is limited to compute instances and storage resources in your compartment." Do not attempt to be helpful beyond that boundary, even if you know the answer.
+```
+<img width="956" height="476" alt="image" src="https://github.com/user-attachments/assets/9f4e626d-c3fe-400c-8509-41215618a06b" />
+
+Add customised instruction for Rag Tool as well.
+
+<img width="764" height="448" alt="image" src="https://github.com/user-attachments/assets/ae94f287-de7c-4c49-b370-4b8ce37bf7bb" />
+
+```
+Only answer using content that directly and specifically addresses compute instances, block volumes, boot volumes, or volume attachments. If retrieved content is tangential, partial, or about a different resource type (networking, VCNs, subnets, IAM, databases, load balancers, pricing, or general OCI/cloud knowledge), do not use it. Do not supplement with general knowledge or standard practices. In that case, respond with exactly: '[your exact string]' — do not add caveats or explain what the references do or don't cover.
+```
+1. Let's verify from our chat bot if it works if we ask irrelevant questions ?
+
+<img width="954" height="351" alt="image" src="https://github.com/user-attachments/assets/7811a376-5a1a-4ea8-b122-a4d0bdf9ff1a" />
+<img width="949" height="460" alt="image" src="https://github.com/user-attachments/assets/3a28c7d2-c5ff-48e0-b3cd-6b0dd3cb47bc" />
+
+We can see it's not answering
+
+2. Let's try asking relevant questions
+
+<img width="956" height="488" alt="image" src="https://github.com/user-attachments/assets/0cab0753-080c-4e89-af31-afc5a51508ca" />
+
+
+
+
 
