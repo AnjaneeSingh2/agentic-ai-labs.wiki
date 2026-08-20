@@ -114,6 +114,7 @@ Create it's data source
 
 <img width="762" height="442" alt="image" src="https://github.com/user-attachments/assets/ed4e5376-e67b-4959-a6af-261afe50294d" />
 <img width="959" height="390" alt="image" src="https://github.com/user-attachments/assets/c878ef94-fa21-4d91-9a36-8c3e05193b1c" />
+<img width="953" height="195" alt="image" src="https://github.com/user-attachments/assets/a2ab2525-5d3b-4c70-a594-4ad87dd77bf2" />
 
 Our Knowledge base has been created
 
