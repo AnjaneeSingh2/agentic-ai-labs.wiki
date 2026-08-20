@@ -100,6 +100,10 @@ Add policy
 
 <img width="792" height="317" alt="image" src="https://github.com/user-attachments/assets/8e658298-bbe3-4115-84b2-9496157524f9" />
 
+We can see schedular is running successfully
+
+<img width="797" height="357" alt="image" src="https://github.com/user-attachments/assets/c3b37ee7-c241-429c-af89-d1888342a06c" />
+
 ## PHASE 3- Create a CHAT BOT using GenAI
 
 Step 1- Create Knowledge Base
