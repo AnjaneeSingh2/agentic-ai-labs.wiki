@@ -73,6 +73,32 @@ Let's train our assistant
 <img width="959" height="489" alt="image" src="https://github.com/user-attachments/assets/f2f53473-dd27-42d8-af32-63dab9682c7a" />
 <img width="958" height="500" alt="image" src="https://github.com/user-attachments/assets/c2d9a9ed-0cb0-4506-9c56-3997e8189891" />
 
+Create Flow Designer 
+Click on Create flow and provide requested details
+<img width="955" height="505" alt="image" src="https://github.com/user-attachments/assets/8f93b6ad-2f03-400b-ac84-34fa517870fa" />
+
+Let's map our flow with intent
+<img width="956" height="494" alt="image" src="https://github.com/user-attachments/assets/b910e0ed-ada0-4ca9-8b6e-9621563f78b9" />
+
+Let's setup our LLM Service
+Navigate to API Services and then LLM Services
+<img width="957" height="491" alt="image" src="https://github.com/user-attachments/assets/2255c318-5f46-4fc6-9b00-409d814ae0e1" />
+<img width="959" height="501" alt="image" src="https://github.com/user-attachments/assets/dda9b7c6-dcef-40a2-a4d8-7d1ba22f397c" />
+<img width="959" height="449" alt="image" src="https://github.com/user-attachments/assets/2558ee9b-533a-4ca0-bafa-838260031f23" />
+<img width="959" height="491" alt="image" src="https://github.com/user-attachments/assets/dc95b40b-3fb5-4553-aac6-3a233c8b64eb" />
+```
+{
+    "agentEndpointId": "ocid1.genaiagentendpoint.oc1.eu-frankfurt-1.amaaaaaabjoaylqadtqievgf46kgqrcacvllcgj2ehnp7jeip5xwlzczu3yq",
+    "userMessage": "${message}",
+    "sessionId": "${session.id}"
+}
+```
+<img width="778" height="422" alt="image" src="https://github.com/user-attachments/assets/a9c79ba9-9748-4803-aecb-2798c4e609fd" />
+
+
+In changeintent flow click on start
+<img width="961" height="496" alt="image" src="https://github.com/user-attachments/assets/6f52ffc3-5f48-4d75-b42c-31584be4f58a" />
+<img width="959" height="500" alt="image" src="https://github.com/user-attachments/assets/a822acda-ff44-4f86-98c7-7241af70bd26" />
 
 
 
