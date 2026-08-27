@@ -80,15 +80,17 @@ Click on Create flow and provide requested details
 Let's map our flow with intent
 <img width="956" height="494" alt="image" src="https://github.com/user-attachments/assets/b910e0ed-ada0-4ca9-8b6e-9621563f78b9" />
 
-Add dynamic rule
-<img width="758" height="202" alt="image" src="https://github.com/user-attachments/assets/56cb6b2e-796a-4691-85e5-ccda4cc6c443" />
+Let's setup our Rest Service
+Navigate to API Services and then rest Services
 
-Let's setup our LLM Service
-Navigate to API Services and then LLM Services
-<img width="957" height="491" alt="image" src="https://github.com/user-attachments/assets/2255c318-5f46-4fc6-9b00-409d814ae0e1" />
-<img width="954" height="486" alt="image" src="https://github.com/user-attachments/assets/7639529f-6c58-4fbf-8d5e-c7c9230f29c9" />
-<img width="955" height="414" alt="image" src="https://github.com/user-attachments/assets/998c7f93-9118-49a5-b8e2-3875bd1790f2" />
-<img width="956" height="502" alt="image" src="https://github.com/user-attachments/assets/4024e270-ccf4-4c6e-a64e-87dd86461319" />
+<img width="955" height="482" alt="image" src="https://github.com/user-attachments/assets/4b229fa8-65fc-4ac2-830c-34a93838265d" />
+<img width="956" height="407" alt="image" src="https://github.com/user-attachments/assets/be121706-0208-4718-a0f0-7451b8bfb449" />
+<img width="956" height="473" alt="image" src="https://github.com/user-attachments/assets/f08488ec-68cc-4e0d-8f99-00e4a7a59b8e" />
+In parameter pass the agent endpoint ocid.
+
+Let's test the GenAIAgentCreateSession result
+<img width="955" height="500" alt="image" src="https://github.com/user-attachments/assets/0f8bf097-7a5b-4e45-986b-912aea56ee13" />
+<img width="956" height="499" alt="image" src="https://github.com/user-attachments/assets/e67c7cf4-a6c5-4b68-8840-8b743005f963" />
 
 
 ```
