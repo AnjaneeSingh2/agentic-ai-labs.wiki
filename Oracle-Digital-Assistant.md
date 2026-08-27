@@ -80,12 +80,17 @@ Click on Create flow and provide requested details
 Let's map our flow with intent
 <img width="956" height="494" alt="image" src="https://github.com/user-attachments/assets/b910e0ed-ada0-4ca9-8b6e-9621563f78b9" />
 
+Add dynamic rule
+<img width="758" height="202" alt="image" src="https://github.com/user-attachments/assets/56cb6b2e-796a-4691-85e5-ccda4cc6c443" />
+
 Let's setup our LLM Service
 Navigate to API Services and then LLM Services
 <img width="957" height="491" alt="image" src="https://github.com/user-attachments/assets/2255c318-5f46-4fc6-9b00-409d814ae0e1" />
-<img width="959" height="501" alt="image" src="https://github.com/user-attachments/assets/dda9b7c6-dcef-40a2-a4d8-7d1ba22f397c" />
-<img width="959" height="449" alt="image" src="https://github.com/user-attachments/assets/2558ee9b-533a-4ca0-bafa-838260031f23" />
-<img width="959" height="491" alt="image" src="https://github.com/user-attachments/assets/dc95b40b-3fb5-4553-aac6-3a233c8b64eb" />
+<img width="954" height="486" alt="image" src="https://github.com/user-attachments/assets/7639529f-6c58-4fbf-8d5e-c7c9230f29c9" />
+<img width="955" height="414" alt="image" src="https://github.com/user-attachments/assets/998c7f93-9118-49a5-b8e2-3875bd1790f2" />
+<img width="956" height="502" alt="image" src="https://github.com/user-attachments/assets/4024e270-ccf4-4c6e-a64e-87dd86461319" />
+
+
 ```
 {
     "agentEndpointId": "ocid1.genaiagentendpoint.oc1.eu-frankfurt-1.amaaaaaabjoaylqadtqievgf46kgqrcacvllcgj2ehnp7jeip5xwlzczu3yq",
@@ -94,6 +99,8 @@ Navigate to API Services and then LLM Services
 }
 ```
 <img width="778" height="422" alt="image" src="https://github.com/user-attachments/assets/a9c79ba9-9748-4803-aecb-2798c4e609fd" />
+<img width="958" height="499" alt="image" src="https://github.com/user-attachments/assets/1568dcf9-16e5-45fb-a828-9fb9ba990abd" />
+
 
 
 In changeintent flow click on start
