@@ -1,4 +1,47 @@
-Let's setup our Rest Service
+## What a Digital Assistant Does
+
+A digital assistant enables a user to interact with multiple skills through a unified user interface. To help facilitate this, a digital assistant performs the following functions.
+
+* Greets the user upon access.
+* Upon user request, lists what it can do and provide entry points into the given skills.
+* Routes explicit user requests to the appropriate skill.
+* Handles interruptions to flows.
+For example, if a user inputs something that reflects a different intent or which requires a different skill, the digital assistant prompts the user to confirm a transition to the desired flow. And once that new flow is completed, offers to return the user to the preceding flow.
+* Handles disambiguation.
+For example, if a user types ”cancel”, it may need to prompt the user whether to cancel a request that she previously made, to leave the existing flow, or to exit the bot entirely.
+* Handles requests to exit the bot.
+
+### What Are Skills?
+
+Skills are individual chatbots that are designed to interact with users and fulfill specific types of tasks, such as ordering food, making reservations, and changing contact information. Each skill helps a user complete a task through a combination of text messages and simple UI elements like select lists.
+
+### Basic Concepts
+
+Before you dive into digital assistant and skill development, here are some concepts you’ll want to get familiar with:
+
+* **Intents**—Categories of actions or tasks users expect your skill to perform for them.
+* **Entities**—Variables that identify key pieces of information from user input that enable the skill to fulfill a task.
+  Both intents and entities are common NLP (Natural Language Processing) concepts. NLP is the science of extracting the intention of text and relevant information from text.
+* **Components**—Provide your skill with various functions so that it can respond to users. These can be generic functions like outputting text, or they can return information from a backend and perform custom logic.
+* **Dialog Flow**—The definition for the skill-user interaction. The dialog flow describes how your skill responds and behaves according to user input.
+* **Channels**—Digital assistants and skills aren’t apps that you download from an app marketplace, like iTunes. Instead, users access them through messaging platforms or through client messaging apps. Channels, which are platform-specific configurations, allow this access. A single digital assistant or skill can have several channels configured for it so that it can run on different services simultaneously.
+
+## Create and deploy Oracle Digital Agent
+
+To create Digital Assistance, navigate to Analytics & AI and click on Digital Assistance
+<img width="946" height="413" alt="image" src="https://github.com/user-attachments/assets/b57361a6-4a1d-4de1-952c-f8bc19c121d5" />
+
+Click on Create digital assistant instance and provide the requested details
+<img width="800" height="622" alt="image" src="https://github.com/user-attachments/assets/b5e8996c-5d0c-4a26-9b36-456b564faa7d" />
+
+Our Digital Assistant has been created, now click on Actions tab then service console
+<img width="957" height="433" alt="image" src="https://github.com/user-attachments/assets/f4003197-a9f9-4574-91ac-409dfd9892be" />
+
+Login to Service console using the mobile authentication
+<img width="958" height="500" alt="image" src="https://github.com/user-attachments/assets/72f7a910-4874-4039-9ebf-62ccf57b6d2f" />
+
+## Let's setup our Rest Service
+
 Navigate to API Services and then rest Services
 
 <img width="955" height="482" alt="image" src="https://github.com/user-attachments/assets/4b229fa8-65fc-4ac2-830c-34a93838265d" />
