@@ -53,7 +53,7 @@ Let's test the GenAIAgentCreateSession result
 <img width="955" height="500" alt="image" src="https://github.com/user-attachments/assets/0f8bf097-7a5b-4e45-986b-912aea56ee13" />
 <img width="956" height="499" alt="image" src="https://github.com/user-attachments/assets/e67c7cf4-a6c5-4b68-8840-8b743005f963" />
 
-Import the skill
+## Import the skill
 
 Import the skill (downloaded). Click on Import Skill & select the zip file to import
 <img width="958" height="503" alt="image" src="https://github.com/user-attachments/assets/8d0c9635-df91-47db-be07-bbbf04048281" />
@@ -81,8 +81,9 @@ Then click on the “Preview” button at top-right corner.
 You should be able to successfully the ODA Skill
 **NOTE** to start the conversation loop in ODA preview, send this initial message: "Hi"
 <img width="948" height="476" alt="image" src="https://github.com/user-attachments/assets/ef943840-240e-4f98-924c-61e62ab10ec8" />
+<img width="943" height="469" alt="image" src="https://github.com/user-attachments/assets/dd649b0e-a018-47a9-968b-453fc8659e5c" />
 
-Create channel to embed ODA in visual Builder application or in any custom web app
+## Create channel to embed ODA in visual Builder application or in any custom web app
 
 Click on hamburger menu and select Development > Channels, and click on Add Channel
 
