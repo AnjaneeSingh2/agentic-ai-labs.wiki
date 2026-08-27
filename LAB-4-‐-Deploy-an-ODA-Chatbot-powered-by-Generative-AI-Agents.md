@@ -26,6 +26,9 @@ Before you dive into digital assistant and skill development, here are some conc
 * **Dialog Flow**—The definition for the skill-user interaction. The dialog flow describes how your skill responds and behaves according to user input.
 * **Channels**—Digital assistants and skills aren’t apps that you download from an app marketplace, like iTunes. Instead, users access them through messaging platforms or through client messaging apps. Channels, which are platform-specific configurations, allow this access. A single digital assistant or skill can have several channels configured for it so that it can run on different services simultaneously.
 
+### Required policies
+<img width="959" height="476" alt="image" src="https://github.com/user-attachments/assets/a0bf51b6-420b-4a87-935a-c716246a4d67" />
+
 ## Create and deploy Oracle Digital Agent
 
 To create Digital Assistance, navigate to Analytics & AI and click on Digital Assistance
