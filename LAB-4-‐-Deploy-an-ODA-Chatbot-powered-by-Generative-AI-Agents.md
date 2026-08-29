@@ -101,5 +101,22 @@ After channel creation, route it to skill imported earlier, and enable the Chann
 Ensure that the Client Authentication Enabled is disabled. Take note of Channel Id.
 <img width="535" height="83" alt="image" src="https://github.com/user-attachments/assets/b6500dbd-f512-4969-9e12-9d8900d45dad" />
 
+## Setup OCI Visual Builder (VB)
+
+Click on main hamburger menu on OCI cloud console and navigate Developer Services > Visual Builder
+<img width="959" height="410" alt="image" src="https://github.com/user-attachments/assets/30652923-8720-4e67-99ce-fc4008ca45dd" />
+
+Create Visual Builder Instance by providing the details and click Create Visual Builder Instance:
+<img width="960" height="496" alt="image" src="https://github.com/user-attachments/assets/dcf10379-d25a-4729-ae7c-d91e6e3859b6" />
+<img width="955" height="490" alt="image" src="https://github.com/user-attachments/assets/c606e34a-1e02-4e99-ae29-b2d6edf6f0f9" />
+
+Wait for the instance to come to Active (green color) status
+<img width="959" height="479" alt="image" src="https://github.com/user-attachments/assets/ebed9496-8a3c-4274-9703-d08ba7427a43" />
+
+Import the application in provisioned instance as per the screenshots. Users only need one VCBS instance created. They can import/create multiple applications in the instance for each additional chatbot they have
+
+* Click on Import from Visual Builder Instance
+
+
 
 
