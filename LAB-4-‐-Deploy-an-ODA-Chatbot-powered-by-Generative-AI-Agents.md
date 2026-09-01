@@ -56,6 +56,28 @@ Let's test the GenAIAgentCreateSession result
 <img width="955" height="500" alt="image" src="https://github.com/user-attachments/assets/0f8bf097-7a5b-4e45-986b-912aea56ee13" />
 <img width="956" height="499" alt="image" src="https://github.com/user-attachments/assets/e67c7cf4-a6c5-4b68-8840-8b743005f963" />
 
+```
+{
+    "description": "",
+    "displayName": "",
+    "idleTimeoutInSeconds": "1200"
+}
+```
+
+Let's test our GenAIAgentChat result for that body should be like this
+
+```
+{
+    "userMessage": "What can you help me with?",
+    "shouldStream": false,
+    "sessionId": "ocid1.genaiagentsession.oc1.eu-frankfurt-1.amaaaaaa7mjirbaacuxttp3gd342ghnlnykbsq32c4msptneaukjfvxlnfmq"
+}
+```
+<img width="959" height="444" alt="image" src="https://github.com/user-attachments/assets/5a3b2661-f867-4482-8c36-9ec1683e9211" />
+<img width="959" height="482" alt="image" src="https://github.com/user-attachments/assets/4d3116fd-0ef8-4aac-8ee7-925393fd5a9d" />
+<img width="959" height="493" alt="image" src="https://github.com/user-attachments/assets/c72ce7e4-4236-48f8-ae67-409f5430dcf9" />
+
+
 ## Import the skill
 
 Import the skill (downloaded). Click on Import Skill & select the zip file to import
@@ -72,8 +94,12 @@ Open the second step “SetGenAIAgentEndpointIdVariable”, remove the old value
 <img width="951" height="504" alt="image" src="https://github.com/user-attachments/assets/383b8296-e92a-4b48-81de-88d976b9aa33" />
 <img width="956" height="498" alt="image" src="https://github.com/user-attachments/assets/5d650c7f-0759-4524-9285-9e3a7edcfe3e" />
 
-In "user.StartFlow" open the third block "SetObjectStorageURLVariable" and change the value under Component to your own object storage PAR for the bucket
-<img width="959" height="495" alt="image" src="https://github.com/user-attachments/assets/80b733a4-3c29-4bc7-aa93-fd631a33222f" />
+In "user.StartFlow" open the third block "SetObjectStorageURLVariable" and change the value under Component to your own object storage PAR for the bucket, for this you have to create pre-authenticated request under our bucket.
+
+<img width="959" height="497" alt="image" src="https://github.com/user-attachments/assets/c1096ca6-b142-408b-acda-1d4eeab4a024" />
+<img width="956" height="493" alt="image" src="https://github.com/user-attachments/assets/66dbb507-9678-4f9c-96ae-be8a6b4599fb" />
+<img width="959" height="489" alt="image" src="https://github.com/user-attachments/assets/74677a29-c6aa-42b7-94a6-bdbeccb14d92" />
+
 
 Ensure the Chatbot Training is completed
 
@@ -116,6 +142,54 @@ Wait for the instance to come to Active (green color) status
 Import the application in provisioned instance as per the screenshots. Users only need one VCBS instance created. They can import/create multiple applications in the instance for each additional chatbot they have
 
 * Click on Import from Visual Builder Instance
+
+<img width="959" height="500" alt="image" src="https://github.com/user-attachments/assets/7d1ed9db-062d-4928-b088-17476606b969" />
+<img width="959" height="493" alt="image" src="https://github.com/user-attachments/assets/b7788316-4c69-4e61-ad7e-bf24e434f84a" />
+<img width="959" height="497" alt="image" src="https://github.com/user-attachments/assets/ecea8c13-d99d-4fff-9b31-1ae035a80fc5" />
+
+Note If you are do not see the standard left hand menu bar and instead see a yellow upgrade banner like the image below, upgrade the runtime dependency by clicking on the Upgrade button in the top right. After the migration is successful and you close the window. The page should refresh and you should now have a nav bar on the left hand side.
+
+<img width="967" height="499" alt="image" src="https://github.com/user-attachments/assets/7efdfd6c-973d-49a9-8e24-6d958eca98d9" />
+
+###  Configure and Customize Application
+
+1. Once import is completed, update the ODA JavaScript
+
+* In the Web Applications sidebar on the left
+* Click on the carrot next to atom -> main -> main-embedded-chat
+* On the main screen, make sure you are on the JavaScript tab for main-embedded-chat
+
+Update ODA Web URL and Channel ID
+
+<img width="959" height="502" alt="image" src="https://github.com/user-attachments/assets/1015f448-642a-42c8-b54b-2ef5b6c79150" />
+<img width="731" height="65" alt="image" src="https://github.com/user-attachments/assets/38ff6b71-63e5-4c9a-8851-aba95c7126c4" />
+<img width="963" height="506" alt="image" src="https://github.com/user-attachments/assets/3026b7d1-3588-451d-8d75-f841a9425b74" />
+
+2.Install the Markdown Component
+
+* In the components sidebar on the left
+* Browse for Markdown Document Viewer and install it
+
+<img width="316" height="502" alt="image" src="https://github.com/user-attachments/assets/b8304a0e-e196-439b-ab9f-92246d826b5a" />
+
+3. Update the Acknowledgement page
+
+* In the Web Applications sidebar on the left
+* Click on the carrot next to atom -> main -> main-start
+* On the main screen, make sure you are on the Page Designer tab for main-start
+* Under Structure, look for the Markdown Document Viewer under the flex containers
+* To edit a line, click on the corresponding Markdown Document Viewer component and click on it's data tab on the right (under Properties)
+
+<img width="966" height="504" alt="image" src="https://github.com/user-attachments/assets/4719e484-f046-466f-86a8-852f4b8c0891" />
+
+4. Click on the Play button shown in the above image on the top right corner to launch ATOM chatbot and start chatting with ATOM.
+
+<img width="966" height="504" alt="image" src="https://github.com/user-attachments/assets/e8b1dff2-bf36-462f-9e23-fb439f9038a8" />
+<img width="959" height="497" alt="image" src="https://github.com/user-attachments/assets/0a2cc869-f56b-410e-ae44-7258d4723fce" />
+<img width="956" height="419" alt="image" src="https://github.com/user-attachments/assets/0fc5f46c-9fca-4530-87ec-d704e28cdaf9" />
+<img width="959" height="350" alt="image" src="https://github.com/user-attachments/assets/13514741-a3b5-4705-b072-b5c876aee4f8" />
+
+
 
 
 
