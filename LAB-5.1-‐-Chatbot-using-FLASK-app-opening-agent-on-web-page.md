@@ -9,6 +9,60 @@ Files
 * templates/index.html — the chat page (plain HTML/CSS/JS, no build step).
 * requirements.txt — flask, oci, gunicorn.
 
+## Create config file first
+
+1. Create directory
+
+```
+mkdir -p ~/.oci && chmod 700 ~/.oci
+```
+```
+cd ~/.oci
+```
+
+Step 2- Generate a new key pair
+
+```
+openssl genrsa -out oci_api_key.pem 2048
+```
+```
+chmod 600 oci_api_key.pem
+```
+```
+openssl rsa -pubout -in oci_api_key.pem -out oci_api_key_public.pem
+```
+Step 3- Compute the fingerprint
+
+```
+openssl rsa -pubout -outform DER -in ~/.oci/oci_api_key.pem 2>/dev/null | openssl md5 -c
+```
+Step 4- Register the public key in Console
+
+```
+cat ~/.oci/oci_api_key_public.pem
+```
+<img width="734" height="428" alt="image" src="https://github.com/user-attachments/assets/fcae5aaa-8215-480d-b069-72ef1663c40b" />
+
+Step 5- Write the config file
+
+```
+cat > ~/.oci/config << 'EOF'
+[DEFAULT]
+user=ocid1.user.oc1..aaaaaaaazzq35j3nxcncpmcl4upyj5etuzqor7qso2yemuptdgraf3qjpo6q
+fingerprint=74:53:95:ee:02:bd:ae:41:37:09:45:d3:bb:47:3f:27
+tenancy=ocid1.tenancy.oc1..aaaaaaaabu6k373dxjtdouaasv5gsg2ra2eqgftnmy52sf7ozj2wytiwjdyq
+region=us-ashburn-1
+key_file=/root/.oci/oci_api_key.pem
+EOF
+```
+```
+chmod 600 ~/.oci/config
+```
+```
+cat ~/.oci/config
+```
+## Steps to launch web page using FLASK app on VM
+
 1. Put this on your instance
 
 ```
