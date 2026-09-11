@@ -2,7 +2,7 @@
 
 This turns independent_query_oci_agent.py into a small web app instead of a CLI tool. Open a browser at http://<instance-ip>:5000, and you get the same chat you had on the terminal, with replies (and citations) printed in the page instead of stdout.
 
-**Refer to doc - chatbot using FLASK app opening agent on web page.zip present in Code section of this wiki**
+**Refer to doc - "chatbot using FLASK app opening agent on web page.zip" present in Code section of this wiki**
 
 Files
 * instance_host_app — Flask backend. Same OCI SDK calls as your CLI script (create_session + chat), exposed as /api/chat.
