@@ -66,7 +66,7 @@ index.html
 
 For anything longer-lived than a terminal session, run it under gunicorn and keep it alive with nohup or a systemd unit:
 ```
-nohup gunicorn -w 2 -b 0.0.0.0:5000 app:app > agent-web.log 2>&1 &
+nohup gunicorn --bind 0.0.0.0:5000 --workers 2 instance_host_app:app > gunicorn.log 2>&1 &
 ```
 (-w 2 = 2 worker processes; since the OCI chat session is currently held in-process per worker, keep this small unless you extend app.py to share session state, e.g. in a file or Redis, across workers.)
 
