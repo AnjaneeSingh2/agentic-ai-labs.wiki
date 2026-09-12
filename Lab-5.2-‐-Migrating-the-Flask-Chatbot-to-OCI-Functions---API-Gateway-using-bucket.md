@@ -4,6 +4,8 @@ Now that the Python wrapper has been successfully tested, I want to migrate it f
 
 The OCI Function should be exposed through an HTTP endpoint and invoked via an OCI Public API Gateway. In this architecture, the API Gateway will act as the public-facing entry point and route incoming requests to the OCI Function, which will then interact with the Agent endpoint and return the response to the client.
 
+Our python files are present in codes sectio called `chatbot-wrapper-serverless.zip`
+
 ```
 User / Frontend
        │
