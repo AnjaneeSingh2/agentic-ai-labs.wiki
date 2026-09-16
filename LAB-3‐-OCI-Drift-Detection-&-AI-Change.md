@@ -178,6 +178,14 @@ Our agent has been created
 
 <img width="956" height="245" alt="image" src="https://github.com/user-attachments/assets/2ea1cbce-49de-4248-b2f2-afe406eaca34" />
 
+in Func configure
+
+```
+fn config function Oracle_Application oracle-func DATA_SOURCE_ID ocid1.genaiagentdatasource.oc1.iad.amaaaaaah2vcsdqav4spacykmfysyywvxw6mvcrxj4p533gan3msog36ijsa
+```
+```
+fn config function Oracle_Application oracle-func AGENT_COMPARTMENT_ID ocid1.compartment.oc1..aaaaaaaamcz6yw4hx3ld5tg26amea6gr2lacarkp2jqresgoke6kw5b6ex5q
+```
 Step 3- Let's connect our chat with our agent and endpoint
 
 <img width="696" height="483" alt="image" src="https://github.com/user-attachments/assets/efded7b8-e968-49af-9108-770c07536445" />
