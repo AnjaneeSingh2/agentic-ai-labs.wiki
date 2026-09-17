@@ -38,7 +38,12 @@ Allow any-user to use functions-family in tenancy where request.principal.type='
 <img width="531" height="179" alt="image" src="https://github.com/user-attachments/assets/9bd75cab-a072-454c-ad2a-f469a9edcf0f" />
 <img width="880" height="265" alt="image" src="https://github.com/user-attachments/assets/808109b9-097b-4245-a442-8ea39d7c41b9" />
 
-Function has been created let's create API Gateway
+Function has been created, so let's schedule it.
+
+<img width="955" height="395" alt="image" src="https://github.com/user-attachments/assets/0dbc4839-67c6-44c7-ac0b-ca02dbf1456e" />
+<img width="957" height="318" alt="image" src="https://github.com/user-attachments/assets/32ab2f17-8f72-404c-bb0c-64234f727ebf" />
+
+let's create API Gateway
 
 1. Open API Gateway service
 
