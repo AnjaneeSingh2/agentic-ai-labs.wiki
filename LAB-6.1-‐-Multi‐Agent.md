@@ -6,8 +6,8 @@ Create application and deploy the function.
 
 Let's create our 2nd agent which calls OCI Resources using Function.
 
-<img width="866" height="338" alt="image" src="https://github.com/user-attachments/assets/01f750e7-c1bc-46c3-9397-582f9f540e39" />
-<img width="959" height="373" alt="image" src="https://github.com/user-attachments/assets/ad312c7d-dac8-4493-b14c-4b941ef7bfde" />
+We have to add custom tool to our existing agent 
+
 <img width="761" height="373" alt="image" src="https://github.com/user-attachments/assets/44d93768-0b14-46f8-90eb-0bd0c2a5c5b4" />
 <img width="746" height="270" alt="image" src="https://github.com/user-attachments/assets/9db93051-7861-49a2-a06b-32b5af6285ab" />
 <img width="766" height="329" alt="image" src="https://github.com/user-attachments/assets/f1b3684d-2b41-4088-b757-ef7728c56b31" />
@@ -42,4 +42,11 @@ Function Parameter
 <img width="959" height="421" alt="image" src="https://github.com/user-attachments/assets/5b8acc0e-5db9-4325-bea5-b4101cc29da6" />
 <img width="959" height="477" alt="image" src="https://github.com/user-attachments/assets/0f9bb463-2f15-4bff-aff2-5c07e63018ee" />
 
+Now, in Gateway section I have existing deployment there we'll add one more tool
 
+<img width="1510" height="911" alt="image" src="https://github.com/user-attachments/assets/ec5efcd2-409d-48a5-899d-b37f9d86b116" />
+<img width="1535" height="895" alt="image" src="https://github.com/user-attachments/assets/cb3c3d55-7044-4464-9958-7f644f66594a" />
+
+
+
+ 
