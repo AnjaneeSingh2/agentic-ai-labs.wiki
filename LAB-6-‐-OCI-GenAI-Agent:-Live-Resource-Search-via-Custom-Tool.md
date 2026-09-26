@@ -2,6 +2,8 @@
 
 This page explains how an OCI Generative AI Agent was extended to answer questions about OCI resources (for example *"What compute instances exist in compartment X?"*). It works by calling an OCI Function through API Gateway, and that function runs **OCI Resource Search**.
 
+📦 **Source code:** [OCI GenAI Agent: Live Resource Search via Custom Tool.zip]
+
 ---
 
 ## 1. Architecture
