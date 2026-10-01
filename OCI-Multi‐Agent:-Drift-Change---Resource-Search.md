@@ -3,6 +3,8 @@ This lab builds a **multi-agent (supervisor) setup** on OCI Generative AI Agents
 - **Live inventory questions** (via OCI Resource Search) – "list my buckets", "show subnets in Hub_Network with CIDRs", "any overlapping CIDRs?"
 - **Change / drift questions** (via an Object Storage knowledge base) – "boot volume size of amazon_server", "which instances have no backup policy?"
 
+`Web Page URL` - https://ah6udb34yvlhckbw7uyxsbcxk4.apigateway.us-ashburn-1.oci.customer-oci.com/chat/
+
 > Region: `us-ashburn-1` · Compartment: `Hub_Compute_And_Storage_Compartment`
 > Hostnames and OCIDs are shortened/redacted in this page. Replace `<gateway-host>` with your own API Gateway hostname.
 
