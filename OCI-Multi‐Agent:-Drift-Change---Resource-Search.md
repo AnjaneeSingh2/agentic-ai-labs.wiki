@@ -38,6 +38,105 @@ OCI_MULTI_AGENT  (supervisor, 2 Agent tools)
 
 ---
 
+## ✅ Step-by-step: rebuild this from scratch
+
+Use this checklist when you build the same setup again. Sections 2–7 below have the exact field values, instructions and screenshots for each step.
+
+> Placeholders: `<region>` = e.g. `us-ashburn-1` (OCIR key `iad`) · `<comp>` = compartment OCID · `<ns>` = Object Storage namespace · `<subnet>` = subnet OCID · `<gateway-host>` = API Gateway hostname
+
+### Phase 0 – Prerequisites (one time)
+1. **Compartment** for the lab (here: `Hub_Compute_And_Storage_Compartment`).
+2. **VCN** with:
+   - a **public subnet** for the API Gateway (security list ingress **TCP 443** from `0.0.0.0/0`),
+   - a **private subnet** for Functions and the agent HTTP tool, with a **NAT gateway** (to reach the public gateway URL) and a **Service gateway** (OCI services).
+3. **OCIR repositories** (e.g. `agent_image/agent-func`, `flask_image/flask-func`) and an **Auth token** for your user (Profile → Auth tokens).
+4. **Cloud Shell** (has `fn`, `docker` and `oci` preinstalled) – or Fn CLI + Docker locally.
+5. Region must support **Generative AI Agents** (us-ashburn-1 works).
+
+### Phase 1 – IAM (dynamic group + policies)
+Create a **dynamic group** `fn-dg`:
+```text
+ALL {resource.type = 'fnfunc', resource.compartment.id = '<comp>'}
+```
+Typical policy statements (adjust names/compartments to your tenancy and verify against current OCI docs):
+```text
+Allow any-user to use functions-family in compartment <comp-name> where ALL {request.principal.type = 'ApiGateway'}
+Allow dynamic-group fn-dg to read all-resources in tenancy                       # Resource Search sees what the caller can read
+Allow dynamic-group fn-dg to read virtual-network-family in tenancy              # VCN/subnet CIDRs + cidr_check
+Allow dynamic-group fn-dg to manage genai-agent-family in compartment <comp-name> # flask-func chats with the agent endpoint
+Allow any-user to read object-family in compartment <comp-name> where ALL {request.principal.type = 'genaiagent'}  # knowledge base ingestion
+```
+
+### Phase 2 – Drift knowledge base + drift agent
+1. **Object Storage → Create bucket** `oci-change-tracker` and upload the drift/change data (e.g. `instance_narratives.txt`; add change snapshots, backup-policy records, IAM changes for richer answers).
+2. **Generative AI Agents → Knowledge bases → Create** → data store = **Object Storage**, select the bucket → create → open the data source → **Create ingestion job** → wait for *Succeeded*.
+3. **Agents → Create agent** `OCI_DRIFT_CHANGE_AGENT` → **Add tool → RAG** → select the knowledge base → keep *Automatically create an endpoint* ON → **Create**.
+4. Test in **Launch chat**: *"What is the boot volume size of amazon_server?"*
+
+### Phase 3 – Resource Search function (`agent-func`)
+In Cloud Shell:
+```bash
+fn list context ; fn use context <region>
+fn update context oracle.compartment-id <comp>
+fn update context registry <region-key>.ocir.io/<ns>/agent_image
+docker login -u '<ns>/<username>' <region-key>.ocir.io        # password = Auth token
+
+fn create app Agent_Application --annotation oracle.com/oci/subnetIds='["<private-subnet>"]'
+fn init --runtime python agent-func     # then replace func.py / requirements.txt with the lab files
+cd agent-func
+# func.yaml: memory 256, timeout 120   requirements.txt: fdk>=0.1.60, oci>=2.120.0
+fn -v deploy --app Agent_Application
+echo '{"output":"summary","query":"query all resources"}' | fn invoke Agent_Application agent-func
+```
+
+### Phase 4 – Chat function (`flask-func`)
+```bash
+fn update context registry <region-key>.ocir.io/<ns>/flask_image
+fn create app Flask_Application --annotation oracle.com/oci/subnetIds='["<private-subnet>"]'
+cd ../flask-func && fn -v deploy --app Flask_Application
+fn update function Flask_Application flask-func --timeout 300
+# AGENT_ENDPOINT_ID is set in Phase 7 (after the multi-agent exists)
+```
+flask-func must: read `AGENT_ENDPOINT_ID` from config, create a session when `session_id` is null, return `{reply, citations, session_id}`, serve the chat HTML on `GET /`, and **start a new session + retry once if the session is invalid** (avoids troubleshooting #5).
+
+### Phase 5 – API Gateway
+1. **Developer Services → API Gateway → Create gateway** `Web_Gateway` – type **Public**, the public subnet.
+2. **Deployments → Create deployment** `Web_Deployment`, path prefix **`/chat`**, add CORS if the page is hosted elsewhere.
+3. Routes (all backend type **Oracle functions**):
+
+| Path | Methods | Function |
+|---|---|---|
+| `/` | GET | flask-func (serves the chat page) |
+| `/api/chat` | POST, OPTIONS | flask-func |
+| `/chat` | POST, OPTIONS | flask-func |
+| `/resource-search` | POST | agent-func |
+
+4. Test: `curl -s -X POST https://<gateway-host>/chat/resource-search -H 'Content-Type: application/json' -d '{"output":"summary","query":"query all resources"}'` → JSON with `total` and `by_resource_type`.
+
+### Phase 6 – Agents
+1. **Create `OCI_RESOURCE_SEARCH_AGENT`** (section 2): basic info + routing instructions → **Custom tool → API endpoint calling** with the OpenAPI schema (server URL `https://<gateway-host>/chat`), auth **None**, VCN/subnet = private subnet → auto endpoint ON → Create.
+2. Edit its **endpoint guardrails → Inform** (section 5).
+3. **Create `OCI_MULTI_AGENT`** (section 3): supervisor routing instructions → **Add tool → Agent tool** ×2 (Resource Search endpoint, Drift endpoint) → auto endpoint ON → Create → accept Llama 3 license → wait for *Active*.
+4. Copy the **OCI_MULTI_AGENT endpoint OCID** (Endpoints tab → endpoint → OCID → Copy).
+
+### Phase 7 – Wire the chat page to the multi-agent
+```bash
+fn config function Flask_Application flask-func AGENT_ENDPOINT_ID <multi-agent-endpoint-ocid>
+```
+(or Console → flask-func → Configuration → Manage configuration). No redeploy needed.
+
+### Phase 8 – Test
+1. Open `https://<gateway-host>/chat/` in a **fresh tab** (or run `sessionStorage.removeItem('agentSessionId')` in the console) – old sessions from a previous endpoint return 502.
+2. Ask the questions in **section 6** – at least one inventory, one drift and one combined question.
+3. If anything fails, check in this order: browser console status code (502 = stale session, 504 = function timeout) → flask-func logs → `citations` in the reply (which agent answered) → endpoint guardrails → see **section 7 Troubleshooting**.
+
+### Phase 9 – Hardening (recommended)
+- Add an **API Gateway authorizer** (JWT/IDCS) – the routes are otherwise public.
+- Enable **Functions logs** and **API Gateway execution logs**.
+- Re-run the knowledge base **ingestion job** whenever you add files to `oci-change-tracker`.
+
+---
+
 ## 2. Create the Resource Search agent
 
 **Console → Analytics & AI → Generative AI Agents → Agents → Create agent**
