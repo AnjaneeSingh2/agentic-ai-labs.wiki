@@ -10,6 +10,76 @@ This lab builds a **multi-agent (supervisor) setup** on OCI Generative AI Agents
 
 ## 1. Architecture
 
+### Overview diagram
+
+```mermaid
+flowchart TB
+    U["👤 User<br/>Browser chat page /chat/"]
+
+    subgraph GW["API Gateway · Web_Gateway / Web_Deployment (prefix /chat)"]
+        R1["POST /api/chat"]
+        R2["POST /resource-search"]
+    end
+
+    subgraph FN["OCI Functions"]
+        F1["flask-func<br/>(Flask_Application)<br/>config: AGENT_ENDPOINT_ID<br/>timeout 300 s"]
+        F2["agent-func<br/>(Agent_Application)<br/>Resource Principals"]
+    end
+
+    subgraph GA["OCI Generative AI Agents"]
+        M["🧠 OCI_MULTI_AGENT<br/>supervisor"]
+        RS["🔎 OCI_RESOURCE_SEARCH_AGENT<br/>HTTP endpoint tool<br/>guardrails: Inform"]
+        DR["📄 OCI_DRIFT_CHANGE_AGENT<br/>RAG tool"]
+    end
+
+    KB[("Knowledge base<br/>Object Storage bucket<br/>oci-change-tracker")]
+    API[["OCI Resource Search API<br/>+ Virtual Network API"]]
+
+    U -->|"message + session_id"| R1
+    R1 --> F1
+    F1 -->|"chat (endpoint)"| M
+    M -->|"Agent tool: live inventory"| RS
+    M -->|"Agent tool: drift / history"| DR
+    RS -->|"OpenAPI call (private subnet)"| R2
+    R2 --> F2
+    F2 --> API
+    DR --> KB
+    M -. "merged answer" .-> F1
+    F1 -. "reply + citations + session_id" .-> U
+```
+
+### Request flow (example: combined question)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Page as Chat page
+    participant GW as API Gateway
+    participant Flask as flask-func
+    participant Multi as OCI_MULTI_AGENT
+    participant RS as RESOURCE_SEARCH_AGENT
+    participant Fn as agent-func
+    participant Drift as DRIFT_CHANGE_AGENT
+
+    User->>Page: "List stopped instances and their boot volume sizes"
+    Page->>GW: POST /chat/api/chat {message, session_id}
+    GW->>Flask: invoke
+    Flask->>Multi: chat(endpoint = AGENT_ENDPOINT_ID)
+    Multi->>RS: which instances are STOPPED?
+    RS->>GW: POST /chat/resource-search {query instance resources ...}
+    GW->>Fn: invoke
+    Fn-->>RS: 6 instances (JSON)
+    RS-->>Multi: instance list
+    Multi->>Drift: boot volume sizes for these 6 instances
+    Drift-->>Multi: sizes from knowledge base
+    Multi-->>Flask: merged answer
+    Flask-->>Page: {reply, citations, session_id}
+    Page-->>User: table of instances + sizes
+```
+
+ASCII version:
+
 ```
 Browser chat page (/chat/)
         │  POST /chat/api/chat  {message, session_id}
