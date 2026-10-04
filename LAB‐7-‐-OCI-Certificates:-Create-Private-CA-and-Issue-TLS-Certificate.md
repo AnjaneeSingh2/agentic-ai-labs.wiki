@@ -14,7 +14,7 @@ This lab creates a **private Certificate Authority (CA)** in OCI and uses it to 
 
 Region: US East (Ashburn)
 
-**Flow:** Vault + HSM key → IAM permissions for the CA → Root CA → Certificate
+**Flow:** Vault + HSM key → IAM permissions for the CA → Root CA → Certificate → API Gateway
 
 ---
 
@@ -272,6 +272,73 @@ Step 11 - The **Versions** tab shows version 1 (Current), with its serial number
 
 ---
 
+## Part 5 – Attach the certificate to an existing API Gateway
+
+Now we put `demo-cert` on the existing API Gateway **Web_Gateway** (Hub_Network_Compartment, public endpoint), replacing the default `*.oci.customer-oci.com` certificate.
+
+> ⚠️ **Before you start**
+> - A custom certificate means the gateway answers on the certificate's domain (`demo.example.com`). Clients calling the old `*.apigateway.us-ashburn-1.oci.customer-oci.com` hostname will get a certificate name mismatch.
+> - `demo-cert` is signed by a **private** CA, so browsers and `curl` don't trust it unless you give them the CA certificate.
+> - The certificate can live in a different compartment from the gateway (here: cert in Hub_Compartment, gateway in Hub_Network_Compartment). No extra IAM policy was needed.
+
+Step 1 - Go to **Developer Services → API Management → Gateways** and open the gateway (`Web_Gateway`). Note the current hostname and the public IP (`129.80.43.54`).
+
+<img width="1150" height="762" alt="5-01-gateway-details" src="https://github.com/user-attachments/assets/a4fe8703-7393-4db3-8db8-7cdf588a808c" />
+
+Step 2 - Click **Actions → Edit**.
+
+<img width="1150" height="762" alt="5-02-gateway-actions-edit" src="https://github.com/user-attachments/assets/c40a6121-ea9c-49ea-8c13-1ec510a6a290" />
+
+Step 3 - The **Certificate** section shows the **Default (*.oci.customer-oci.com)** certificate.
+
+<img width="1150" height="762" alt="5-03-edit-gateway-default-cert" src="https://github.com/user-attachments/assets/272d7276-d1b1-449e-a9dd-f4a236bab1a5" />
+
+Step 4 - Change **Certificate compartment** to `Hub_Compartment`, where the certificate lives. Open the **Certificate** dropdown. `demo-cert` is listed under **Certificates service**.
+
+<img width="1150" height="762" alt="5-04-select-demo-cert" src="https://github.com/user-attachments/assets/5444e611-fb5d-4013-8154-6f6c3b887c97" />
+
+Step 5 - Select `demo-cert` and click **Update**.
+
+<img width="1150" height="762" alt="5-05-demo-cert-selected" src="https://github.com/user-attachments/assets/c32b35a6-ea6c-415d-b0d6-f77533fe4eb1" />
+
+Step 6 - The gateway goes to **Updating**, and OCI shows a reminder to create a DNS **A record** for the custom domain pointing at the gateway IP.
+
+<img width="1150" height="762" alt="5-06-gateway-updating-dns-info" src="https://github.com/user-attachments/assets/1be2ac3d-0a4e-4429-aa8e-8cc66fb0d622" />
+
+Step 7 - In the **Work requests** tab, **Update gateway** is **In progress**.
+
+<img width="1150" height="762" alt="5-07-work-request-in-progress" src="https://github.com/user-attachments/assets/7303ff10-2e1c-4523-839a-e6824d3b9aba" />
+
+Step 8 - After about 2–3 minutes the work request **Succeeded** and the gateway is **Active** again.
+
+<img width="1150" height="762" alt="5-08-work-request-succeeded" src="https://github.com/user-attachments/assets/7eaed78a-40da-43c7-b26d-e26e1d49f150" />
+
+Step 9 - **Details** now shows **Certificate: demo-cert**. ✅
+
+<img width="1150" height="762" alt="5-09-gateway-certificate-demo-cert" src="https://github.com/user-attachments/assets/eab040a8-7c19-40f5-be7a-cfc23013a9d2" />
+
+### Test it
+
+1. Add DNS: an A record `demo.example.com → 129.80.43.54`. For a quick local test, add a hosts-file entry instead.
+2. Download the CA certificate: **Certificate Authorities → demo-root-ca-01 → Versions → ⋯ → View content → Certificate PEM**. Save it as `demo-root-ca.pem`.
+3. Call a deployment through the gateway:
+
+```bash
+# with the private CA trusted
+curl --cacert demo-root-ca.pem https://demo.example.com/<deployment-path-prefix>/<route>
+
+# without DNS: pin the name to the gateway IP
+curl --cacert demo-root-ca.pem --resolve demo.example.com:443:129.80.43.54 \
+     https://demo.example.com/<deployment-path-prefix>/<route>
+
+# check which certificate the gateway serves
+openssl s_client -connect 129.80.43.54:443 -servername demo.example.com </dev/null | openssl x509 -noout -subject -issuer -dates
+```
+
+**Roll back:** **Actions → Edit**, set the Certificate back to **Default (*.oci.customer-oci.com)**, then **Update**.
+
+---
+
 ## Summary
 
 | Item | Value |
@@ -282,9 +349,11 @@ Step 11 - The **Versions** tab shows version 1 (Current), with its serial number
 | Policy statement | `Allow dynamic-group genai-dg to use keys in compartment Hub_Compartment` |
 | Root CA | `demo-root-ca-01` – SHA256_WITH_RSA, valid until Oct 02, 2036 |
 | Certificate | `demo-cert` – CN/SAN `demo.example.com`, TLS Server or Client, RSA2048, expires Jan 01, 2027 |
+| API Gateway | `Web_Gateway` (Hub_Network_Compartment, IP 129.80.43.54) now serves `demo-cert` |
 
 **Gotchas**
 1. The CA key must be **HSM + asymmetric** (RSA/ECDSA). AES keys can't be used.
 2. Set the CA **Signature Algorithm** to match the key type (RSA key → `SHA256_WITH_RSA`).
 3. The CA needs IAM permission: a dynamic group with `resource.type='certificateauthority'` plus `use keys`. Without it, the CA ends up **Failed**.
 4. The certificate validity must be **≤ the CA's expiry rule** (90 days by default). Pick an end date slightly under 90 days.
+5. When a gateway uses a custom certificate, clients must call it on the certificate's domain (DNS A record → gateway IP) and trust the private CA.
