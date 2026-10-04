@@ -10,7 +10,7 @@ This lab creates a **private Certificate Authority (CA)** in OCI and uses it to 
 | Master encryption key (HSM, RSA 2048) | `demo-ca-key` | Hub_Compartment |
 | Dynamic group rule + policy | `genai-dg` / `genai-policy` | root |
 | Root Certificate Authority | `demo-root-ca-01` | Hub_Compartment |
-| Certificate (TLS Server or Client) | `demo-cert` (CN `demo.example.com`) | Hub_Compartment |
+| Certificate (TLS Server or Client) | `ip-cert` (CN + SAN IP `129.80.43.54`) | Hub_Compartment |
 
 Region: US East (Ashburn)
 
@@ -212,19 +212,27 @@ Step 18 - After about 30–60 seconds the CA is **Active**. ✅
 
 ## Part 4 – Issue a certificate from the CA
 
+The certificate is issued for the API Gateway's **public IP address** (`129.80.43.54`), so clients can call the gateway by IP without a DNS name.
+
 Step 1 - Go to **Identity & Security → Certificates → Certificates** and click **Create certificate**.
 
 <img width="1150" height="762" alt="4-01-certificates-page" src="https://github.com/user-attachments/assets/a7550b28-acb2-47c7-943b-69c7968dbaa1" />
 
 <img width="1150" height="762" alt="4-02-create-cert-form" src="https://github.com/user-attachments/assets/19ea62b6-65e5-4f00-a7a5-f84f6082ba55" />
 
-Step 2 - **Basic Information**: Name `demo-cert`, a description, compartment `Hub_Compartment`, Certificate Type **Issued by internal CA**. Click **Next**.
+Step 2 - **Basic Information**: Name `ip-cert`, description `TLS cert for API Gateway IP 129.80.43.54`, compartment `Hub_Compartment`, Certificate Type **Issued by internal CA**. Click **Next**.
 
-<img width="1150" height="762" alt="4-03-cert-basic-info" src="https://github.com/user-attachments/assets/83217bd5-870d-49df-939e-c93e4c1ba306" />
+<img width="1536" height="770" alt="4-03-ip-cert-basic-info" src="https://github.com/user-attachments/assets/1e40ae78-d5a7-42be-8652-db5917a248f9" />
 
-Step 3 - **Subject Information**: Common Name `demo.example.com`. Add a Subject Alternative Name of type **DNS Name** with value `demo.example.com`. Click **Next**.
+Step 3 - **Subject Information**: Common Name `129.80.43.54`. In **Subject Alternative Names**, change the type from **DNS Name** to **IP Address**.
 
-<img width="1150" height="762" alt="4-04-cert-subject" src="https://github.com/user-attachments/assets/c0323ee6-ca34-44cd-988f-9121257a38a6" />
+<img width="1536" height="770" alt="4-04a-san-type-ip-address" src="https://github.com/user-attachments/assets/f6404c95-8b11-442e-9839-33f9802ceac7" />
+
+Enter the value `129.80.43.54` and click **Next**.
+
+<img width="1536" height="770" alt="4-04b-ip-cert-subject" src="https://github.com/user-attachments/assets/457d9391-cd32-4363-b60a-bc4c6636d7c5" />
+
+> Browsers check the **SAN**, not the Common Name. The SAN must be of type **IP Address** (not DNS Name) for a certificate used at `https://129.80.43.54`.
 
 Step 4 - **Certificate Configuration**:
 - Profile: **TLS Server or Client**
@@ -235,6 +243,7 @@ Step 4 - **Certificate Configuration**:
 
 Step 5 - **Important:** set **Not Valid After** to a date **less than 90 days** from today (I used 1/1/2027).
 The console default (today + 90 days at 00:00 UTC) can be a few hours over the CA's 90-day expiry rule. The create call then fails (see Step 8).
+Typing into the date field can garble the value. Use the **calendar picker** instead.
 
 <img width="1150" height="762" alt="4-06-cert-config-date-fixed" src="https://github.com/user-attachments/assets/a2e47b18-4019-4371-8842-aadb2ed543ba" />
 
@@ -242,9 +251,9 @@ Step 6 - **Rules → Renewal Rule**: keep the defaults (renewal interval 90 days
 
 <img width="1150" height="762" alt="4-07-cert-renewal-rule" src="https://github.com/user-attachments/assets/4ff6db27-e8ee-4ebd-8c59-17f0bff7f534" />
 
-Step 7 - **Summary**: review and click **Create Certificate**.
+Step 7 - **Summary**: check that the Common Name is `129.80.43.54`, then click **Create Certificate**.
 
-<img width="1150" height="762" alt="4-08-cert-summary" src="https://github.com/user-attachments/assets/8bc51623-e02d-49a7-8706-3898ecfe2787" />
+<img width="1536" height="770" alt="4-08-ip-cert-summary" src="https://github.com/user-attachments/assets/9edf01c5-df62-450f-8b83-bf9d7a987226" />
 
 ### Troubleshooting – validity period error
 
@@ -260,25 +269,29 @@ API Error: The validity period 90 days, 7 hours, ... exceeds the maximum validit
 
 Step 9 - After you fix the date and click **Create Certificate**, the certificate is **Creating**.
 
-<img width="1150" height="762" alt="4-10-cert-creating" src="https://github.com/user-attachments/assets/e0981e1f-4d6d-4058-842a-c1137c9d796c" />
+<img width="922" height="462" alt="4-10-ip-cert-creating" src="https://github.com/user-attachments/assets/965ab654-f4a8-4b4b-8e6a-e4e91dbb4bf3" />
 
 Step 10 - After about 30 seconds the certificate is **Active**. ✅
 
-<img width="1150" height="762" alt="4-11-cert-active" src="https://github.com/user-attachments/assets/d159984d-578a-4b51-8cce-dff9c2ee2191" />
+<img width="1536" height="770" alt="4-11-ip-cert-active" src="https://github.com/user-attachments/assets/126b7a54-ebde-4691-ab44-a6b62921be5b" />
+
+The **Details** tab shows Common Name `129.80.43.54` and Certificate Type **Issued by internal CA**.
+
+<img width="1536" height="770" alt="4-11b-ip-cert-details" src="https://github.com/user-attachments/assets/5095c437-602b-4a51-8cf4-0fd005df522f" />
 
 Step 11 - The **Versions** tab shows version 1 (Current), with its serial number and validity dates. From here you can **Renew certificate** or view/download the certificate PEM, chain and public key.
 
-<img width="1150" height="762" alt="4-12-cert-versions" src="https://github.com/user-attachments/assets/5e1c5f59-fa5b-4b10-992e-b7137a15c168" />
+<img width="1536" height="770" alt="4-12-ip-cert-versions" src="https://github.com/user-attachments/assets/ed6db092-b092-4183-82cb-23dad6060d65" />
 
 ---
 
 ## Part 5 – Attach the certificate to an existing API Gateway
 
-Now we put `demo-cert` on the existing API Gateway **Web_Gateway** (Hub_Network_Compartment, public endpoint), replacing the default `*.oci.customer-oci.com` certificate.
+Now we put `ip-cert` on the existing API Gateway **Web_Gateway** (Hub_Network_Compartment, public endpoint, IP `129.80.43.54`).
 
 > ⚠️ **Before you start**
-> - A custom certificate means the gateway answers on the certificate's domain (`demo.example.com`). Clients calling the old `*.apigateway.us-ashburn-1.oci.customer-oci.com` hostname will get a certificate name mismatch.
-> - `demo-cert` is signed by a **private** CA, so browsers and `curl` don't trust it unless you give them the CA certificate.
+> - With `ip-cert`, the gateway's certificate matches `https://129.80.43.54`. Clients calling the old `*.apigateway.us-ashburn-1.oci.customer-oci.com` hostname will get a certificate name mismatch.
+> - `ip-cert` is signed by a **private** CA, so browsers and `curl` don't trust it unless you give them the CA certificate. See [Why the browser still says "Not secure"](#why-the-browser-still-says-not-secure).
 > - The certificate can live in a different compartment from the gateway (here: cert in Hub_Compartment, gateway in Hub_Network_Compartment). No extra IAM policy was needed.
 
 Step 1 - Go to **Developer Services → API Management → Gateways** and open the gateway (`Web_Gateway`). Note the current hostname and the public IP (`129.80.43.54`).
@@ -289,53 +302,65 @@ Step 2 - Click **Actions → Edit**.
 
 <img width="1150" height="762" alt="5-02-gateway-actions-edit" src="https://github.com/user-attachments/assets/c40a6121-ea9c-49ea-8c13-1ec510a6a290" />
 
-Step 3 - The **Certificate** section shows the **Default (*.oci.customer-oci.com)** certificate.
+Step 3 - The **Certificate** section shows the certificate currently in use (on a new gateway: **Default (*.oci.customer-oci.com)**).
 
 <img width="1150" height="762" alt="5-03-edit-gateway-default-cert" src="https://github.com/user-attachments/assets/272d7276-d1b1-449e-a9dd-f4a236bab1a5" />
 
-Step 4 - Change **Certificate compartment** to `Hub_Compartment`, where the certificate lives. Open the **Certificate** dropdown. `demo-cert` is listed under **Certificates service**.
+Step 4 - Change **Certificate compartment** to `Hub_Compartment`, where the certificate lives. Open the **Certificate** dropdown. `ip-cert` is listed under **Certificates service**.
 
-<img width="1150" height="762" alt="5-04-select-demo-cert" src="https://github.com/user-attachments/assets/5444e611-fb5d-4013-8154-6f6c3b887c97" />
+<img width="1536" height="770" alt="5-04-select-ip-cert" src="https://github.com/user-attachments/assets/28bdded2-2163-408e-8bd6-6c78d000bda0" />
 
-Step 5 - Select `demo-cert` and click **Update**.
+Step 5 - Select `ip-cert` and click **Update**.
 
-<img width="1150" height="762" alt="5-05-demo-cert-selected" src="https://github.com/user-attachments/assets/c32b35a6-ea6c-415d-b0d6-f77533fe4eb1" />
+<img width="1536" height="770" alt="5-05-ip-cert-selected" src="https://github.com/user-attachments/assets/a3e73050-073f-4ae7-b7fc-fdfb8a4b90df" />
 
-Step 6 - The gateway goes to **Updating**, and OCI shows a reminder to create a DNS **A record** for the custom domain pointing at the gateway IP.
+Step 6 - OCI confirms **Change(s) to Web_Gateway were successfully saved**. The banner asking for a DNS **A record** can be ignored, because clients use the IP directly.
 
-<img width="1150" height="762" alt="5-06-gateway-updating-dns-info" src="https://github.com/user-attachments/assets/1be2ac3d-0a4e-4429-aa8e-8cc66fb0d622" />
+<img width="1536" height="770" alt="5-06-gateway-saved" src="https://github.com/user-attachments/assets/5eb4704e-9707-43df-8328-3fdfd5196a62" />
 
-Step 7 - In the **Work requests** tab, **Update gateway** is **In progress**.
+Step 7 - In the **Work requests** tab, a new **Update gateway** request is **Accepted**, then **In progress**, and the gateway shows **Updating**.
 
-<img width="1150" height="762" alt="5-07-work-request-in-progress" src="https://github.com/user-attachments/assets/7303ff10-2e1c-4523-839a-e6824d3b9aba" />
+<img width="1536" height="770" alt="5-07-work-request-accepted" src="https://github.com/user-attachments/assets/e5cc213f-374e-4e60-a567-d7add33730ac" />
 
 Step 8 - After about 2–3 minutes the work request **Succeeded** and the gateway is **Active** again.
 
-<img width="1150" height="762" alt="5-08-work-request-succeeded" src="https://github.com/user-attachments/assets/7eaed78a-40da-43c7-b26d-e26e1d49f150" />
+<img width="1536" height="770" alt="5-08-work-request-succeeded" src="https://github.com/user-attachments/assets/2f933742-a41f-4f16-bb9e-3ab2e97217b0" />
 
-Step 9 - **Details** now shows **Certificate: demo-cert**. ✅
+Step 9 - **Details** now shows **Certificate: ip-cert**. ✅
 
-<img width="1150" height="762" alt="5-09-gateway-certificate-demo-cert" src="https://github.com/user-attachments/assets/eab040a8-7c19-40f5-be7a-cfc23013a9d2" />
+<img width="1536" height="770" alt="5-09-gateway-certificate-ip-cert" src="https://github.com/user-attachments/assets/1670b0bb-fa19-4581-9786-b052786a6cb9" />
 
 ### Test it
 
-1. Add DNS: an A record `demo.example.com → 129.80.43.54`. For a quick local test, add a hosts-file entry instead.
-2. Download the CA certificate: **Certificate Authorities → demo-root-ca-01 → Versions → ⋯ → View content → Certificate PEM**. Save it as `demo-root-ca.pem`.
-3. Call a deployment through the gateway:
+1. Download the CA certificate: **Certificate Authorities → demo-root-ca-01 → Versions → ⋯ → View content → Certificate PEM**. Save it as `demo-root-ca.pem`.
+2. Call a deployment through the gateway. No DNS record or hosts-file entry is needed:
 
 ```bash
 # with the private CA trusted
-curl --cacert demo-root-ca.pem https://demo.example.com/<deployment-path-prefix>/<route>
-
-# without DNS: pin the name to the gateway IP
-curl --cacert demo-root-ca.pem --resolve demo.example.com:443:129.80.43.54 \
-     https://demo.example.com/<deployment-path-prefix>/<route>
+curl --cacert demo-root-ca.pem https://129.80.43.54/<deployment-path-prefix>/<route>
 
 # check which certificate the gateway serves
-openssl s_client -connect 129.80.43.54:443 -servername demo.example.com </dev/null | openssl x509 -noout -subject -issuer -dates
+openssl s_client -connect 129.80.43.54:443 </dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
 ```
 
+You should see `subject=CN = 129.80.43.54`, the issuer `demo-root-ca-01`, and `IP Address:129.80.43.54` under Subject Alternative Name.
+
 **Roll back:** **Actions → Edit**, set the Certificate back to **Default (*.oci.customer-oci.com)**, then **Update**.
+
+### Why the browser still says "Not secure"
+
+Chrome shows the padlock only when **both** of these are true:
+
+1. **The name matches.** The certificate's SAN contains what's in the address bar. `ip-cert` fixes this for `https://129.80.43.54`. ✅
+2. **The issuer is trusted.** `demo-root-ca-01` is a **private** OCI CA, and no browser trusts it by default. ❌
+
+Editing the certificate can't fix point 2. The options are:
+
+| Option | Warning gone for | Notes |
+|---|---|---|
+| Import `demo-root-ca.pem` into your computer's **Trusted Root Certification Authorities** | Only you | Good for lab/testing |
+| Use a domain (A record → `129.80.43.54`) with a **Let's Encrypt** certificate, imported via **Certificates → Import certificate** | Everyone | Recommended for real users; renew every 90 days |
+| **Let's Encrypt IP-address certificate** for `129.80.43.54` | Everyone | Valid only ~6 days, and needs HTTP-01/TLS-ALPN validation on the IP, so renewal and re-import must be automated |
 
 ---
 
@@ -348,12 +373,13 @@ openssl s_client -connect 129.80.43.54:443 -servername demo.example.com </dev/nu
 | Dynamic group rule | `ALL {resource.type='certificateauthority'}` in `genai-dg` |
 | Policy statement | `Allow dynamic-group genai-dg to use keys in compartment Hub_Compartment` |
 | Root CA | `demo-root-ca-01` – SHA256_WITH_RSA, valid until Oct 02, 2036 |
-| Certificate | `demo-cert` – CN/SAN `demo.example.com`, TLS Server or Client, RSA2048, expires Jan 01, 2027 |
-| API Gateway | `Web_Gateway` (Hub_Network_Compartment, IP 129.80.43.54) now serves `demo-cert` |
+| Certificate | `ip-cert` – CN `129.80.43.54`, SAN **IP Address** `129.80.43.54`, TLS Server or Client, RSA2048, expires Jan 01, 2027 |
+| API Gateway | `Web_Gateway` (Hub_Network_Compartment, IP 129.80.43.54) now serves `ip-cert` |
 
 **Gotchas**
 1. The CA key must be **HSM + asymmetric** (RSA/ECDSA). AES keys can't be used.
 2. Set the CA **Signature Algorithm** to match the key type (RSA key → `SHA256_WITH_RSA`).
 3. The CA needs IAM permission: a dynamic group with `resource.type='certificateauthority'` plus `use keys`. Without it, the CA ends up **Failed**.
 4. The certificate validity must be **≤ the CA's expiry rule** (90 days by default). Pick an end date slightly under 90 days.
-5. When a gateway uses a custom certificate, clients must call it on the certificate's domain (DNS A record → gateway IP) and trust the private CA.
+5. To call the gateway by IP, the certificate needs a SAN of type **IP Address** with the gateway's public IP.
+6. A certificate from an OCI **private CA** always shows "Not secure" in browsers until the CA is trusted on the client. For public users, import a certificate from a public CA.
