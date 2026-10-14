@@ -144,9 +144,3 @@ Click **Update** and wait for the tool status to go from *Updating* back to *Act
 5. POST the backend route (`/resource-search`) directly to confirm the function works.
 6. Check the agent tool's `servers.url`. Tools that run in **Hub_Private_Subnet** must call **agents-private-gw** (`…jbk5vrnkb…/agents`).
 7. After editing a tool, wait for **Active** before retesting.
-
-## Follow-ups / cleanup
-
-- Enable **Execution** and **Access** logs on `multi-agent-deployment` to make the next diagnosis faster.
-- Fix or delete the dangling `snowtool` CNAME in GoDaddy.
-- If the custom-domain certificate is from Let's Encrypt, set a reminder to renew and re-import it every 90 days.
