@@ -1,3 +1,15 @@
+
+<img width="1836" height="877" alt="image" src="https://github.com/user-attachments/assets/02fa00d0-7103-402a-95ff-d09cd166eee9" />
+
+Add the policy.
+
+```
+Allow dynamic-group genai-dg to use keys in compartment Hub_Compartment
+```
+```
+Allow dynamic-group genai-dg to manage objects in compartment Hub_Compartment 
+```
+
 <img width="1177" height="962" alt="image" src="https://github.com/user-attachments/assets/ebd8a721-1908-41d6-891d-3009d3e49271" />
 <img width="1172" height="962" alt="image" src="https://github.com/user-attachments/assets/f80149fc-7ba2-4f20-bc40-e7db1ab1cf39" />
 <img width="1177" height="956" alt="image" src="https://github.com/user-attachments/assets/329540ac-f015-4fa7-a54b-1d0716e87feb" />
