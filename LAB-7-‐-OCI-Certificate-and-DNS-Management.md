@@ -20,10 +20,8 @@ Allow dynamic-group genai-dg to manage objects in compartment Hub_Compartment
 <img width="1181" height="957" alt="image" src="https://github.com/user-attachments/assets/c493818d-b1f9-45b1-a6e2-715f3db0ed62" />
 <img width="1177" height="962" alt="image" src="https://github.com/user-attachments/assets/210d797b-074c-45b5-aed8-8f53abb3efa5" />
 <img width="1171" height="697" alt="image" src="https://github.com/user-attachments/assets/3357c66e-13c6-486a-86f8-72f5605f7405" />
-<img width="1172" height="797" alt="image" src="https://github.com/user-attachments/assets/ce1bff1b-235e-4a41-8e90-3d2dfa8b21f8" />
-<img width="1172" height="957" alt="image" src="https://github.com/user-attachments/assets/905ec8f3-91cd-41f6-b44d-23a0d8f91db2" />
+<img width="1907" height="992" alt="image" src="https://github.com/user-attachments/assets/968d12ee-12fb-41bc-9f07-e078a2c3c2a4" />
 <img width="1175" height="961" alt="image" src="https://github.com/user-attachments/assets/d9a1cd23-5e67-4a87-8788-3b9f2c1f00e5" />
-<img width="1176" height="957" alt="image" src="https://github.com/user-attachments/assets/e5b41441-9422-4f40-be3c-d583686a4152" />
 <img width="1172" height="686" alt="image" src="https://github.com/user-attachments/assets/b9193c03-96b4-41a6-bfad-7f7cdb364e5e" />
 
 "Just because you’ll attach the certificate to a public API Gateway. The issuance rule controls what the CA is allowed to issue (for example, subordinate CAs and name constraints); it doesn’t make a certificate publicly trusted or enable it on the gateway. Since OCI says issuance rules can’t be changed later, leave it off unless you specifically need those CA restrictions."
