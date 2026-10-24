@@ -156,5 +156,5 @@ oci certs-mgmt certificate update-certificate-by-importing-config-details \
 - A certificate issued by OCI's internal CA is **not** browser-trusted. Use it only for private/internal endpoints.
 - Because `ociagent` is delegated to OCI DNS, records added in GoDaddy for that subdomain have no effect.
 - Make sure the page doesn't load `http://` resources (mixed content), or the padlock may still show a warning.
-- To look up the certificate by name, search in `Hub_Network_Compartment`, not the compartment it was first imported into.
+- To look up the certificate by name, search in `Hub_Network_Compartment`.
 
