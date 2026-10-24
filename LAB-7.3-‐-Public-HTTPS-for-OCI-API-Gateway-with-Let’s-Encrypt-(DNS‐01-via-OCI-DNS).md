@@ -38,7 +38,9 @@ When the OCI private CA is the right choice: internal-only traffic, such as a pr
 
 The gateway used `Hub_Root_Cerificate`, which OCI's **internal (private) CA** issued. Browsers don't trust private CAs, so the site was flagged even though HTTPS was on.
 
-![OCI certificates issued by internal CA](images/00-oci-internal-ca-certs.jpg)
+![OCI certificates issued by internal CA]
+
+<img width="1600" height="852" alt="image" src="https://github.com/user-attachments/assets/d5b86e9a-6d87-4c2a-a018-51abfc95b1e8" />
 
 **Fix:** use a certificate from a publicly trusted CA (Let's Encrypt), import it into OCI Certificates, and attach it to the gateway.
 
@@ -46,11 +48,11 @@ The gateway used `Hub_Root_Cerificate`, which OCI's **internal (private) CA** is
 
 GoDaddy hosts `anjaneesinghpro.website` but **delegates `ociagent` to OCI DNS** with NS records `ns1–ns4.p201.dns.oraclecloud.net`. That means every `ociagent` record, including the ACME validation TXT record, must be created in the **OCI DNS zone**, not in GoDaddy.
 
-![GoDaddy DNS records](images/01-godaddy-dns.jpg)
+![GoDaddy DNS records]
+
+<img width="1917" height="992" alt="image" src="https://github.com/user-attachments/assets/3b65b024-8a81-43c8-8344-d1151fc71b1d" />
 
 OCI zone `ociagent.anjaneesinghpro.website` (compartment `Hub_Network_Compartment`). The A record points to the gateway IP.
-
-![OCI DNS zone records](images/02-oci-dns-zone-records.jpg)
 
 ## 3. Issue the certificate with certbot (OCI Cloud Shell)
 
@@ -85,7 +87,7 @@ chmod +x ~/le/*.sh
   --agree-tos --register-unsafely-without-email -n
 ```
 
-![certbot success](images/03-certbot-success.jpg)
+![certbot success]
 
 Files are saved in `~/le/live/ociagent.anjaneesinghpro.website/` (`cert.pem`, `chain.pem`, `fullchain.pem`, `privkey.pem`). **Never commit or share `privkey.pem`.**
 
@@ -108,9 +110,9 @@ oci certs-mgmt certificate create-by-importing-config --compartment-id $C \
   --wait-for-state ACTIVE
 ```
 
-![certificate imported](images/04-cert-imported.jpg)
+![certificate imported]
 
-> **Note:** The certificate was first imported into `Hub_Compute_And_Storage_Compartment` and moved to `Hub_Network_Compartment` on 24 Oct 2026. Moving a certificate keeps its OCID, so the gateway needed no changes.
+<img width="1917" height="927" alt="image" src="https://github.com/user-attachments/assets/3d24e395-4818-4246-9b03-ebc7837c8d2f" />
 
 ## 5. Attach to the API Gateway and verify
 
@@ -131,7 +133,9 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://ociagent.anjaneesinghpro.websi
 
 Result: issuer **Let's Encrypt**, the TLS handshake verifies, and the endpoint returns HTTP 200.
 
-![verify https](images/05-verify-https.jpg)
+![verify https]
+
+<img width="1916" height="1080" alt="image" src="https://github.com/user-attachments/assets/96d6c222-a260-41ed-9b1b-2a15a31be9cb" />
 
 The ID of the previous certificate is saved in `~/le/old-gw-cert.txt` in Cloud Shell, so you can roll back if needed.
 
@@ -146,8 +150,6 @@ oci certs-mgmt certificate update-certificate-by-importing-config-details \
   --certificate-pem "$(cat $L/cert.pem)" --cert-chain-pem "$(cat $L/chain.pem)" \
   --private-key-pem "$(cat $L/privkey.pem)"
 ```
-
-Updating the imported certificate creates a new version. The gateway picks up the latest version, so you don't need to edit the gateway.
 
 ## Gotchas
 
