@@ -50,3 +50,19 @@ Discovery URL
 
 <img width="1340" height="886" alt="image" src="https://github.com/user-attachments/assets/8e7591cc-0451-446f-b187-df33b538d914" />
 
+Let's troubleshoot URL Login
+
+<img width="1917" height="1082" alt="image" src="https://github.com/user-attachments/assets/60c36a95-a424-4980-bfab-8dfc88f4bceb" />
+
+1. Go to Identity & Security → Domains → Default → Integrated applications → InfraQuery-Bot.
+
+<img width="1447" height="1002" alt="image" src="https://github.com/user-attachments/assets/8932e09f-3496-4498-b51b-dec65a3d2b9c" />
+
+2. Open the OAuth configuration tab and click Edit OAuth configuration.
+
+<img width="1457" height="1015" alt="image" src="https://github.com/user-attachments/assets/656c2092-8433-4dde-bc53-bd4334c35b6f" />
+
+3. Scroll to Allowed operations and tick Introspect. Leave “On behalf of” unticked.
+
+<img width="1100" height="312" alt="image" src="https://github.com/user-attachments/assets/83fcf886-e112-42b5-8c3f-ef641a281881" />
+
