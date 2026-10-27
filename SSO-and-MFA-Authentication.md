@@ -14,3 +14,39 @@
 <img width="1112" height="935" alt="image" src="https://github.com/user-attachments/assets/1c203be7-5212-40f2-912c-a67bb84870fa" />
 <img width="1167" height="900" alt="image" src="https://github.com/user-attachments/assets/ccd034ad-3816-4069-b889-c94f96ea2e65" />
 <img width="1101" height="567" alt="image" src="https://github.com/user-attachments/assets/f3c53b17-286e-480e-a53e-4e001bec1525" />
+
+
+Create Vault and save secret
+<img width="1427" height="962" alt="image" src="https://github.com/user-attachments/assets/ed687581-10e2-4c49-a825-5030789001c8" />
+<img width="1461" height="915" alt="image" src="https://github.com/user-attachments/assets/d7390da6-ca08-4f9b-bf4b-a4200107ecc5" />
+<img width="1442" height="917" alt="image" src="https://github.com/user-attachments/assets/e56ffcc0-dd6a-463e-96c8-a5a1a0fc6d04" />
+<img width="1447" height="897" alt="image" src="https://github.com/user-attachments/assets/81395ad5-0d66-4e51-a7fc-f800071dd692" />
+<img width="1427" height="875" alt="image" src="https://github.com/user-attachments/assets/d0340719-f5b3-4efc-a10d-47207adadfd9" />
+<img width="1437" height="270" alt="image" src="https://github.com/user-attachments/assets/345bf259-aef7-4504-b074-450809dd3ec8" />
+<img width="1096" height="892" alt="image" src="https://github.com/user-attachments/assets/06884dcd-6da3-4e28-a83a-b69e9fb211d4" />
+<img width="1446" height="982" alt="image" src="https://github.com/user-attachments/assets/389a6e16-63a4-412b-946a-0d383a83b113" />
+
+Go to Identity & Security → Policies, and select the root compartment and create policy
+
+```
+Allow any-user to read secret-bundles in compartment Hub_Compartment:Hub_Network_Compartment where ALL {request.principal.type = 'ApiGateway'}
+```
+Turn on SSO in API Gateway
+
+<img width="1105" height="887" alt="image" src="https://github.com/user-attachments/assets/bf0797ee-c601-4b88-b8b3-14561c33d498" />
+<img width="1115" height="907" alt="image" src="https://github.com/user-attachments/assets/41d42971-f7ae-448c-929b-2421dd2a7981" />
+<img width="1126" height="702" alt="image" src="https://github.com/user-attachments/assets/417d2c1d-4b3d-48a4-a15e-ab0f17623e41" />
+<img width="1136" height="712" alt="image" src="https://github.com/user-attachments/assets/403b112d-57f9-48c8-bd92-cc893d64367c" />
+<img width="1135" height="706" alt="image" src="https://github.com/user-attachments/assets/d997a51e-ebe7-4bf2-841f-82d3b41ea566" />
+<img width="1136" height="707" alt="image" src="https://github.com/user-attachments/assets/99194a32-5486-4627-a8f3-df5af7bdb15e" />
+<img width="1136" height="266" alt="image" src="https://github.com/user-attachments/assets/48115396-33d6-4097-867e-3cd009c12b4a" />
+<img width="1137" height="687" alt="image" src="https://github.com/user-attachments/assets/620937ef-ea8d-4925-8739-c8e6239ae83f" />
+<img width="1147" height="797" alt="image" src="https://github.com/user-attachments/assets/7232888c-75c8-4b0a-b552-0439fe9456a1" />
+<img width="1125" height="802" alt="image" src="https://github.com/user-attachments/assets/4ea13d73-f6d9-4bf8-a9fb-617dc517c0b7" />
+<img width="1142" height="892" alt="image" src="https://github.com/user-attachments/assets/ee520d31-534f-4d84-b37c-fa96c749ad1c" />
+
+Discovery URL
+<img width="1572" height="855" alt="image" src="https://github.com/user-attachments/assets/f0be4cdd-1de4-4952-81f2-de4760ba99fe" />
+
+<img width="1340" height="886" alt="image" src="https://github.com/user-attachments/assets/8e7591cc-0451-446f-b187-df33b538d914" />
+
