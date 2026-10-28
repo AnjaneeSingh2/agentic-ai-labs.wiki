@@ -81,4 +81,9 @@ MFA
 <img width="1427" height="901" alt="image" src="https://github.com/user-attachments/assets/3b92538e-d21c-4b88-baf7-dacf028a4daa" />
 <img width="1442" height="972" alt="image" src="https://github.com/user-attachments/assets/3eb97e59-8fb5-41b0-9a83-4e38a06713c8" />
 <img width="1437" height="961" alt="image" src="https://github.com/user-attachments/assets/90e27cc9-5ab2-46f8-8b39-d785eaa2c155" />
+<img width="1450" height="962" alt="image" src="https://github.com/user-attachments/assets/dbc02392-a288-4c9d-8f34-18e4a7a5be53" />
+<img width="1325" height="732" alt="image" src="https://github.com/user-attachments/assets/d653a15f-888f-4633-91a4-026507318948" />
+<img width="1436" height="971" alt="image" src="https://github.com/user-attachments/assets/45de871f-432f-41e5-8640-3f9fc93adc8a" />
+https://github.com/user-attachments/assets/b084d920-44cc-4a30-a10d-9336d64794c2
+
 
