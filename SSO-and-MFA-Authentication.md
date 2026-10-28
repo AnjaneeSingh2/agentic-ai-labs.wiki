@@ -66,3 +66,19 @@ Let's troubleshoot URL Login
 
 <img width="1100" height="312" alt="image" src="https://github.com/user-attachments/assets/83fcf886-e112-42b5-8c3f-ef641a281881" />
 
+https://github.com/user-attachments/assets/02e26033-c95f-4b8a-bfab-7a79381b2b22
+
+MFA
+
+<img width="1911" height="991" alt="image" src="https://github.com/user-attachments/assets/e1fa53c6-2e96-48b0-9e5b-9fa65c9e3540" />
+<img width="1917" height="986" alt="image" src="https://github.com/user-attachments/assets/d3e9c06f-ebce-4e10-8b2b-46d89a7da560" />
+<img width="1587" height="901" alt="image" src="https://github.com/user-attachments/assets/0300be9f-0c93-4642-8949-5945fed188d6" />
+<img width="1452" height="540" alt="image" src="https://github.com/user-attachments/assets/5c091f23-1c48-4d6e-902d-29093c86b42a" />
+<img width="1426" height="692" alt="image" src="https://github.com/user-attachments/assets/02f25a41-7cd3-40ce-9ed7-a500b8823efe" />
+<img width="1412" height="687" alt="image" src="https://github.com/user-attachments/assets/d4baa1b8-a4c6-4efe-b393-943330cae67d" />
+<img width="1415" height="545" alt="image" src="https://github.com/user-attachments/assets/48f86dce-ba68-48b0-a9ae-8ff08ee50d3d" />
+<img width="1452" height="922" alt="image" src="https://github.com/user-attachments/assets/d875b34e-268c-4c9d-a03e-7d74c1dffef1" />
+<img width="1427" height="901" alt="image" src="https://github.com/user-attachments/assets/3b92538e-d21c-4b88-baf7-dacf028a4daa" />
+<img width="1442" height="972" alt="image" src="https://github.com/user-attachments/assets/3eb97e59-8fb5-41b0-9a83-4e38a06713c8" />
+<img width="1437" height="961" alt="image" src="https://github.com/user-attachments/assets/90e27cc9-5ab2-46f8-8b39-d785eaa2c155" />
+
