@@ -31,6 +31,8 @@ The Function keeps no state between calls, so **the browser holds the `session_i
 - Region **US East (Ashburn)**. The agents and functions are in **Hub_Compute_And_Storage_Compartment**, and the gateway is in **Hub_Network_Compartment**.
 - An OCI **auth token**, for logging Cloud Shell in to OCIR.
 
+**Code for this lab:** [`LAB-7.4-chat-memory-history/`](https://github.com/AnjaneeSingh2/agentic-ai-labs/tree/main/LAB-7.4-chat-memory-history): `index.html`, `deploy-web-func.sh`, `cleanup-cloudshell-images.sh`, `rollback-web-func.sh` and a README.
+
 ---
 
 ## Step 1 – Open the supervisor agent
@@ -117,6 +119,8 @@ localStorage.setItem('agentChats', JSON.stringify(chats));
 ```
 
 ## Step 9 – Swap `index.html` in Cloud Shell
+
+> Shortcut: upload `index.html` and the scripts from [`LAB-7.4-chat-memory-history/`](https://github.com/AnjaneeSingh2/agentic-ai-labs/tree/main/LAB-7.4-chat-memory-history) to Cloud Shell and run `bash deploy-web-func.sh ~/index.html`. It does Steps 9–13 for you. The manual commands are below.
 
 Open **Cloud Shell** from the console's Developer tools menu. The function source is in `~/WEB-FUNC` (`func.yaml`, `web_func.py`, `index.html`, `requirements.txt`).
 
