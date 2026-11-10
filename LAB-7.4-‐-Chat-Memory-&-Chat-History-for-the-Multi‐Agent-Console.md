@@ -73,7 +73,7 @@ The original page already sent `session_id`, but it kept it in `sessionStorage`.
 
 ## Step 6 – Deploy the new page with chat history
 
-Replace the page served at `/multi-agent/` with the new `index.html`. Keep `API_URL = "/multi-agent/chat"`. **No backend or Function changes are needed.** The request is still `{ message, session_id }`.
+Replace the page served at `/multi-agent/` with the new `index.html`. See **Steps 11–16** below for how this is done in OCI. Keep `API_URL = "/multi-agent/chat"`. **No backend or Function changes are needed.** The request is still `{ message, session_id }`.
 
 What changed in `index.html`:
 
@@ -133,6 +133,88 @@ Click another chat in **recent**, for example *List my API gateways*. Its messag
 <img width="680" height="445" alt="10-switch-chat" src="https://github.com/user-attachments/assets/23713fb3-8417-409d-bbf2-7e32f01589b4" />
 ---
 
+## Deploying the new page to OCI
+
+These details come from the OCI console. The page is **not** stored in a bucket. It is built into an **OCI Function**.
+
+## Step 11 – Find what serves `/multi-agent/`
+
+Open **multi-agent-public-gw → Deployments → multi-agent-deployment → Edit → Routes**. Only look, then click **Cancel**. Every route uses **Oracle functions**:
+
+| Route | Path | Methods |
+|---|---|---|
+| 1 | `/` | GET (serves the page) |
+| 2 | `/index.html` | GET (serves the page) |
+| 3 | `/chat` | POST, OPTIONS (chat API) |
+| 4 | `/resource-search` | POST |
+| 5 | `/drift-change` | POST |
+
+<img width="800" height="600" alt="11-gateway-routes" src="https://github.com/user-attachments/assets/cccbbbd7-e5ec-4f6f-962f-5e65f71da88f" />
+
+## Step 12 – Find the function
+
+Go to **Developer Services → Functions → Applications** and select the **Hub_Compute_And_Storage_Compartment** compartment. Open **WEB-APP → Functions**. The function is **`web-func`**, with image `iad.ocir.io/<namespace>/web-image/web-func:0.0.12` before the change.
+
+`web_func.py` returns `index.html` from the function package for `GET /` and `GET /index.html`, and handles `POST /chat`. It calls `create_session` only when `session_id` is empty, then `chat(session_id)`. **To change the page, rebuild and redeploy `web-func`.**
+
+<img width="800" height="600" alt="12-web-func-before" src="https://github.com/user-attachments/assets/95e13a10-f687-4911-9cf3-5412e5788103" />
+
+## Step 13 – Swap `index.html` in Cloud Shell
+
+Open **Cloud Shell**. The function source is in `~/WEB-FUNC` (`func.yaml`, `web_func.py`, `index.html`, `requirements.txt`).
+
+```bash
+cd ~/WEB-FUNC
+cp index.html index.html.bak-$(date +%Y%m%d%H%M)   # back up the live page
+# upload or paste the new index.html here
+sha256sum index.html                               # compare with your local copy
+```
+
+## Step 14 – Free Cloud Shell disk space if needed
+
+Cloud Shell's home disk is only **5 GB**, and every `fn deploy` leaves local container images in `~/.local/share/containers`. Once it is full, the build fails with `no space left on device`.
+
+```bash
+df -h ~                                  # check free space
+docker images                            # list local images
+docker image prune -f                    # remove untagged build leftovers
+docker rmi <old-local-tag>               # remove local copies of old versions (they stay in OCIR)
+```
+
+> If the disk is at 100%, even `docker rmi` can fail, because Podman needs room to write its index files. First move a small folder off the disk (for example `mv ~/.cache /tmp/`), clean up, then move it back.
+
+## Step 15 – Log in to OCIR and deploy
+
+Cloud Shell clears the registry login when a session restarts. A push without it fails with **403**.
+
+```bash
+docker login iad.ocir.io -u '<namespace>/<your-oci-username>'   # password = your OCI auth token
+cd ~/WEB-FUNC
+fn -v deploy --app WEB-APP
+```
+
+The deploy bumps the version in `func.yaml`, builds, pushes to OCIR and updates the function. Wait for `Work request ... SUCCEEDED`.
+
+<img width="800" height="789" alt="13-cloudshell-deploy-success" src="https://github.com/user-attachments/assets/094bcc15-2475-4a9b-8674-7327ecb9a897" />
+
+Back in **WEB-APP → Functions**, `web-func` now shows the new image, `web-func:0.0.16`.
+
+<img width="800" height="600" alt="14-web-func-after" src="https://github.com/user-attachments/assets/c662bdce-4912-4d47-8877-6462c6f727c4" />
+
+## Step 16 – Verify on the live site
+
+Open `https://ociagent.anjaneesinghpro.website/multi-agent/` and hard refresh (**Ctrl+F5**). The sidebar appears, and chats saved earlier are still listed after a reload.
+
+<img width="680" height="445" alt="15-live-history-after-reload" src="https://github.com/user-attachments/assets/fd3d0ae4-151a-4ac4-9191-dfd05eb50304" />
+
+Reopen a saved chat and ask a follow-up. The agent still knows the earlier context, here: *"Yes, your project code name is still Falcon."*
+
+<img width="680" height="445" alt="16-live-memory-after-deploy" src="https://github.com/user-attachments/assets/f2b8e486-f39f-4949-8c5a-72a5b84523db" />
+
+> **Rollback:** `cp index.html.bak-<timestamp> index.html && fn -v deploy --app WEB-APP`, or point `web-func` back to the previous image in the console.
+
+---
+
 ## Where the history is saved
 
 In the browser, not in OCI:
@@ -155,4 +237,5 @@ In the browser, not in OCI:
 | The agent says it "can't remember" but still gives the right answer | Memory is working. Update OCI_MULTI_AGENT's instructions to say it can use the conversation history |
 | "Session expired" message | The idle timeout passed. Send the message again to start a new session in the same chat |
 | No agents listed in the console | Switch the compartment to **Hub_Compute_And_Storage_Compartment** |
-
+| `fn deploy`: `no space left on device` | Cloud Shell's 5 GB home disk is full. See Step 14 |
+| `fn deploy`: push fails with `StatusCode: 403` | Not logged in to OCIR. Run `docker login iad.ocir.io` with your auth token (Step 15) |
