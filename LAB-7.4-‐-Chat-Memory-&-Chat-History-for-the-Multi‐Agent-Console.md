@@ -213,9 +213,7 @@ Reload the page (F5). All chats are still listed in **recent**, because they are
 
 ## Step 20 – Reopen a chat and continue
 
-Open the Falcon chat again and ask a follow-up, for example `Do you still remember my project code name?`. The agent answers *"Yes, your project code name is still Falcon."* The chat kept its own OCI session.
 
-<img width="680" height="445" alt="16-live-memory-after-deploy" src="https://github.com/user-attachments/assets/f2b8e486-f39f-4949-8c5a-72a5b84523db" />
 
 ---
 
@@ -243,13 +241,3 @@ In the browser, not in OCI:
 - OCI ends a session after its idle timeout. The history is still visible, but the agent starts again from nothing.
 - For memory across devices or users, store history or summaries per user in a database (Autonomous DB or NoSQL) from the Function. Then send a summary with the first message of each new session.
 
-## Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| No agents listed in the console | Switch the compartment to **Hub_Compute_And_Storage_Compartment** (Step 1) |
-| `fn deploy`: `no space left on device` | Cloud Shell's 5 GB home disk is full. See Step 10 |
-| `fn deploy`: push fails with `StatusCode: 403` | Not logged in to OCIR. See Step 11 |
-| No sidebar after deploying | The browser is showing the cached old page. Press Ctrl+F5 |
-| The agent says it "can't remember" but still gives the right answer | Memory is working. Update OCI_MULTI_AGENT's instructions to say it can use the conversation history |
-| "Session expired" message | The idle timeout passed. Send the message again to start a new session in the same chat |
