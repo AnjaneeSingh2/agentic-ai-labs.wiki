@@ -213,19 +213,8 @@ Reload the page (F5). All chats are still listed in **recent**, because they are
 
 ## Step 20 – Reopen a chat and continue
 
+<img width="1282" height="836" alt="image" src="https://github.com/user-attachments/assets/4a322ab4-e5dd-48c1-9306-c49c012c90e8" />
 
-
----
-
-## Rollback
-
-```bash
-cd ~/WEB-FUNC
-cp index.html.bak-<timestamp> index.html
-fn -v deploy --app WEB-APP
-```
-
-Or point `web-func` back to the previous image in the console.
 
 ## Where the history is saved
 
