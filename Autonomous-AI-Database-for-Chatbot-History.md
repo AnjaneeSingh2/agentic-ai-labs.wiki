@@ -42,20 +42,20 @@ flowchart LR
 - An **Auth Token** for your user (Profile → Auth tokens) – needed for `docker login` to OCIR when deploying.
 
 ## Downloads
-Final files of the deployed function (**web-func 0.0.20**) – folder [`Auto-DB-Creation/`](https://github.com/AnjaneeSingh2/agentic-ai-labs/tree/main/Auto-DB-Creation):
+Final files of the deployed function (**web-func 0.0.20**) – folder [`Autonomous-AI-Database-for-Chatbot-History/`](https://github.com/AnjaneeSingh2/agentic-ai-labs/tree/main/Autonomous-AI-Database-for-Chatbot-History):
 
 | File | What it is | Link |
 |---|---|---|
-| `web_func.py` | Function code: serves the page, calls the GenAI Agent, saves/loads chat history | [view](https://github.com/AnjaneeSingh2/agentic-ai-labs/blob/main/Auto-DB-Creation/web_func.py) · [raw / download](https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Auto-DB-Creation/web_func.py) |
-| `requirements.txt` | Python packages (`fdk`, `oci`, `oracledb`) | [view](https://github.com/AnjaneeSingh2/agentic-ai-labs/blob/main/Auto-DB-Creation/requirements.txt) · [raw / download](https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Auto-DB-Creation/requirements.txt) |
-| `func.yaml` | fn definition (Python 3.12, 256 MB, 120 s) | [view](https://github.com/AnjaneeSingh2/agentic-ai-labs/blob/main/Auto-DB-Creation/func.yaml) · [raw / download](https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Auto-DB-Creation/func.yaml) |
+| `web_func.py` | Function code: serves the page, calls the GenAI Agent, saves/loads chat history | [view](https://github.com/AnjaneeSingh2/agentic-ai-labs/blob/main/Autonomous-AI-Database-for-Chatbot-History/web_func.py) · [raw / download](https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Autonomous-AI-Database-for-Chatbot-History/web_func.py) |
+| `requirements.txt` | Python packages (`fdk`, `oci`, `oracledb`) | [view](https://github.com/AnjaneeSingh2/agentic-ai-labs/blob/main/Autonomous-AI-Database-for-Chatbot-History/requirements.txt) · [raw / download](https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Autonomous-AI-Database-for-Chatbot-History/requirements.txt) |
+| `func.yaml` | fn definition (Python 3.12, 256 MB, 120 s) | [view](https://github.com/AnjaneeSingh2/agentic-ai-labs/blob/main/Autonomous-AI-Database-for-Chatbot-History/func.yaml) · [raw / download](https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Autonomous-AI-Database-for-Chatbot-History/func.yaml) |
 
 To download in Cloud Shell:
 
 ~~~bash
 cd ~/WEB-FUNC
 for f in web_func.py requirements.txt func.yaml; do
-  curl -fsSLO https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Auto-DB-Creation/$f
+  curl -fsSLO https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Autonomous-AI-Database-for-Chatbot-History/$f
 done
 ~~~
 
@@ -374,7 +374,7 @@ ORDER BY m.created_at DESC;
 ---
 
 ## Codes
-Full source of the deployed function (**web-func 0.0.20**). Click a file name to expand, then use the copy button. The same files are in the repo folder [`Auto-DB-Creation/`](https://github.com/AnjaneeSingh2/agentic-ai-labs/tree/main/Auto-DB-Creation) (see [Downloads](#downloads)).
+Full source of the deployed function (**web-func 0.0.20**). Click a file name to expand, then use the copy button. The same files are in the repo folder [`Autonomous-AI-Database-for-Chatbot-History/`](https://github.com/AnjaneeSingh2/agentic-ai-labs/tree/main/Autonomous-AI-Database-for-Chatbot-History) (see [Downloads](#downloads)).
 
 <details>
 <summary><b>web_func.py</b> – Function code – serves the page, calls the GenAI Agent, saves/loads chat history</summary>
