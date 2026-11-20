@@ -136,47 +136,101 @@ COMMIT;
 
 ---
 
-## Next: connect the chatbot (OCI Function)
-1. Unzip the wallet into the function folder, e.g. `wallet/` (next to `func.py`).
-2. Add `oracledb` to `requirements.txt`.
-3. Functions → your application → **Configuration**, add:
+## Part 2 – Connect the chatbot to the database
+
+### Step 8 – Find the function that serves the chat
+In **Cloud Shell** (Developer tools → Cloud Shell) list the API Gateway routes and the function behind each one:
+
+~~~bash
+oci api-gateway deployment get --deployment-id <multi-agent-deployment OCID> \
+ | jq -r '.data.specification.routes[] | "\(.path) \(.methods|join(",")) \(.backend."function-id")"' \
+ | while read p m f; do
+     printf "%-18s %-14s -> %s\n" "$p" "$m" "$(oci fn function get --function-id $f --query 'data."display-name"' --raw-output)"
+   done
+~~~
+
+<img width="900" alt="API Gateway routes and WEB-FUNC folder" src="https://github.com/user-attachments/assets/a4db9fa4-9b19-48a9-82fb-16f490f4fa20" />
+
+Result: `/`, `/index.html` and `/chat` are served by **web-func** (application **WEB-APP**). Its source is in Cloud Shell at `~/WEB-FUNC` (`web_func.py`, `index.html`, `requirements.txt`, `func.yaml`).
+
+### Step 9 – Patch web-func to save and load history
+A patch script (`~/patch_history.py` in Cloud Shell) makes these changes and keeps `.bak-<timestamp>` copies of every file:
+
+| File | Change |
+|---|---|
+| `requirements.txt` | adds `oracledb` |
+| `web_func.py` | `_get_pool()` – connection pool using the wallet in `./wallet` and config vars `DB_USER`, `DB_PASSWORD`, `DB_DSN`, `WALLET_PASSWORD` |
+| | `_save_turn()` – after every agent reply, MERGE into `chats` and insert the question + answer into `chat_messages` |
+| | `_history_action()` – `POST /chat` with `{"action":"list"}` returns the last 50 chats with messages; `{"action":"delete","chat_id":...}` deletes one |
+| `index.html` | `send()` also sends `chat_id` and `title`; on page load the sidebar is filled from the database; deleting a chat also deletes it in the database |
+
+Design choices:
+- **No new API Gateway routes** – history uses the existing `POST /chat` route with an `action` field.
+- **Fail-safe** – if the config vars/wallet are missing or the DB is down, the bot still answers; saving is skipped and a warning is logged.
+- History is **shared by all users** of the bot (the function does not know who is signed in).
+
+Run it:
+
+~~~bash
+cd ~/WEB-FUNC
+python3 ~/patch_history.py          # prints: patched OK, backups *.bak-<timestamp>
+python3 -m py_compile web_func.py   # syntax check
+~~~
+
+<img width="900" alt="Patch applied and syntax checks" src="https://github.com/user-attachments/assets/c801a9b5-60cc-4306-bb83-1e2b456bcc08" />
+
+New database helpers in `web_func.py`:
+
+<img width="900" alt="Database helper code" src="https://github.com/user-attachments/assets/b99ef490-2b12-4a76-b9fd-6166e4fed7ed" />
+
+Handler changes – history actions and saving each turn:
+
+<img width="900" alt="Handler changes" src="https://github.com/user-attachments/assets/5fd9f5a8-ce21-4ccf-93c9-037be4bc125e" />
+
+**Rollback:** `cp web_func.py.bak-<timestamp> web_func.py` (same for `index.html` and `requirements.txt`), then redeploy.
+
+### Step 10 – Add the wallet to the function
+1. Download the wallet (Step 4) and upload `Wallet_ChatRecordsDB.zip` to Cloud Shell (**Cloud Shell menu → Upload**).
+2. Unzip it into the function folder:
+
+~~~bash
+unzip -o ~/Wallet_ChatRecordsDB.zip -d ~/WEB-FUNC/wallet
+ls ~/WEB-FUNC/wallet      # cwallet.sso  ewallet.pem  tnsnames.ora  sqlnet.ora ...
+~~~
+
+> ⚠️ Never push the `wallet/` folder or passwords to GitHub.
+
+### Step 11 – Set the function configuration
+Functions → Applications → **WEB-APP** → **Configuration**, add (or use the CLI below):
 
 | Key | Value |
 |---|---|
 | DB_USER | AI_VECTOR_DB |
-| DB_PASSWORD | *(vector user password – better: OCI Vault secret)* |
+| DB_PASSWORD | *password of the vector user* |
 | DB_DSN | chatrecordsdb_low |
-| WALLET_PASSWORD | *(wallet password from Step 4)* |
+| WALLET_PASSWORD | *wallet password from Step 4* |
 
-4. Create the pool once, outside the handler:
-
-~~~python
-import os, json, oracledb
-
-WALLET_DIR = os.path.join(os.path.dirname(__file__), "wallet")
-pool = oracledb.create_pool(
-    user=os.environ["DB_USER"], password=os.environ["DB_PASSWORD"],
-    dsn=os.environ["DB_DSN"], config_dir=WALLET_DIR,
-    wallet_location=WALLET_DIR, wallet_password=os.environ["WALLET_PASSWORD"],
-    min=0, max=2, increment=1)
-
-def save_turn(chat_id, user_email, title, agent_session_id, question, answer, citations):
-    with pool.acquire() as c, c.cursor() as cur:
-        cur.execute("""MERGE INTO chats t USING (SELECT :1 id FROM dual) s ON (t.chat_id = s.id)
-                       WHEN MATCHED THEN UPDATE SET agent_session_id = :2, updated_at = SYSTIMESTAMP
-                       WHEN NOT MATCHED THEN INSERT (chat_id, user_email, title, agent_session_id)
-                            VALUES (:1, :3, :4, :2)""",
-                    [chat_id, agent_session_id, user_email, title])
-        cur.setinputsizes(None, None, oracledb.DB_TYPE_CLOB, None)
-        cur.executemany("INSERT INTO chat_messages (chat_id, role, content, citations) VALUES (:1, :2, :3, :4)",
-                        [[chat_id, "you", question, None],
-                         [chat_id, "agent", answer, json.dumps(citations or [])]])
-        c.commit()
+~~~bash
+fn config app WEB-APP DB_USER AI_VECTOR_DB
+fn config app WEB-APP DB_DSN chatrecordsdb_low
+fn config app WEB-APP DB_PASSWORD '<vector-user-password>'
+fn config app WEB-APP WALLET_PASSWORD '<wallet-password>'
 ~~~
 
-5. In the web page's `send()`, also send `chat_id: chat.id`, then call `save_turn(...)` after the agent replies.
-6. Increase the function timeout (60–120 s) and memory (≥ 256 MB), redeploy with `fn deploy`, chat once, and check:
+### Step 12 – Deploy and test
+~~~bash
+cd ~/WEB-FUNC
+fn -v deploy --app WEB-APP
+~~~
+
+1. Open the chatbot, ask a question.
+2. In **Database actions → SQL** check the rows:
 
 ~~~sql
-SELECT * FROM ai_vector_db.chat_messages ORDER BY created_at DESC;
+SELECT c.title, m.role, DBMS_LOB.SUBSTR(m.content, 80) content, m.created_at
+FROM ai_vector_db.chat_messages m JOIN ai_vector_db.chats c ON c.chat_id = m.chat_id
+ORDER BY m.created_at DESC;
 ~~~
+
+3. Open the chatbot in another browser – the old chats appear in the sidebar.
+4. If nothing is saved, check **WEB-APP → web-func → Logs** for `chat history save failed`.
