@@ -234,3 +234,7 @@ ORDER BY m.created_at DESC;
 
 3. Open the chatbot in another browser – the old chats appear in the sidebar.
 4. If nothing is saved, check **WEB-APP → web-func → Logs** for `chat history save failed`.
+
+<img width="1131" height="847" alt="image" src="https://github.com/user-attachments/assets/95a1d0b5-8e6b-4337-a8b8-d49450c2efc9" />
+<img width="1147" height="852" alt="image" src="https://github.com/user-attachments/assets/081d66dd-bbfc-403c-b615-4552aa4e5214" />
+<img width="1212" height="135" alt="image" src="https://github.com/user-attachments/assets/6163ce11-c01c-477a-b45f-057fd9f9fbf6" />
