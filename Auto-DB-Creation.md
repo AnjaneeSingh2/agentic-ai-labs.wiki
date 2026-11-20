@@ -1,21 +1,70 @@
-# Create an Autonomous AI Database to store chatbot history
+# Store Chatbot History in Oracle Autonomous AI Database
 
-This lab creates an **Always Free Autonomous AI Database** in OCI and prepares two tables that store the multi-agent chatbot's chat history (instead of the browser's localStorage).
+This lab moves the chat history of the **OCI multi-agent chatbot** out of the browser (localStorage) and into an **Oracle Autonomous AI Database**. After the lab, every question and answer is saved in the database, and the chat sidebar loads old conversations from the database in any browser.
+
+**Contents**
+- [Overview](#overview)
+- [Prerequisites](#prerequisites)
+- [Downloads](#downloads)
+- [Part 1 – Create the Autonomous AI Database](#part-1--create-the-autonomous-ai-database) (Steps 1–7)
+- [Part 2 – Connect the chatbot to the database](#part-2--connect-the-chatbot-to-the-database) (Steps 8–13)
+- [Troubleshooting](#troubleshooting)
+- [Clean-up and security](#clean-up-and-security)
+
+---
+
+## Overview
+
+~~~mermaid
+flowchart LR
+    U["Browser<br/>index.html"] -->|HTTPS| GW["API Gateway<br/>multi-agent-deployment"]
+    GW -->|"/ , /chat"| FN["OCI Function<br/>web-func (WEB-APP)"]
+    FN -->|chat| AG["OCI Generative AI Agent"]
+    FN -->|"save / list / delete history<br/>(mTLS wallet)"| DB[("Autonomous AI Database<br/>ChatRecordsDB")]
+~~~
 
 | Item | Value used in this lab |
 |---|---|
 | Region | US East (Ashburn) |
 | Compartment | Hub_Compute_And_Storage_Compartment |
-| Display name | Chat_Analytics_Database |
-| Database name | ChatRecordsDB |
-| Workload type | Vector Database |
-| Deployment | Always Free, version 26ai |
+| Database | Chat_Analytics_Database (DB name **ChatRecordsDB**), Vector Database workload, Always Free, 26ai |
 | App (vector) user | AI_VECTOR_DB |
+| Tables | `AI_VECTOR_DB.CHATS`, `AI_VECTOR_DB.CHAT_MESSAGES` |
 | Network | Secure access from everywhere + mutual TLS (wallet) |
+| Function | **web-func** in application **WEB-APP** (source in Cloud Shell `~/WEB-FUNC`) |
+| Connection (TNS) name | `chatrecordsdb_low` |
+
+## Prerequisites
+- OCI tenancy access to create an Autonomous AI Database and update the Functions application.
+- The multi-agent chatbot already deployed (API Gateway → `web-func` → OCI Generative AI Agent).
+- **Cloud Shell** with `fn` configured for the WEB-APP application.
+- An **Auth Token** for your user (Profile → Auth tokens) – needed for `docker login` to OCIR when deploying.
+
+## Downloads
+Final files of the deployed function (**web-func 0.0.20**) – folder [`Auto-DB-Creation/`](https://github.com/AnjaneeSingh2/agentic-ai-labs/tree/main/Auto-DB-Creation):
+
+| File | What it is | Link |
+|---|---|---|
+| `web_func.py` | Function code: serves the page, calls the GenAI Agent, saves/loads chat history | [view](https://github.com/AnjaneeSingh2/agentic-ai-labs/blob/main/Auto-DB-Creation/web_func.py) · [raw / download](https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Auto-DB-Creation/web_func.py) |
+| `requirements.txt` | Python packages (`fdk`, `oci`, `oracledb`) | [view](https://github.com/AnjaneeSingh2/agentic-ai-labs/blob/main/Auto-DB-Creation/requirements.txt) · [raw / download](https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Auto-DB-Creation/requirements.txt) |
+| `func.yaml` | fn definition (Python 3.12, 256 MB, 120 s) | [view](https://github.com/AnjaneeSingh2/agentic-ai-labs/blob/main/Auto-DB-Creation/func.yaml) · [raw / download](https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Auto-DB-Creation/func.yaml) |
+
+To download in Cloud Shell:
+
+~~~bash
+cd ~/WEB-FUNC
+for f in web_func.py requirements.txt func.yaml; do
+  curl -fsSLO https://raw.githubusercontent.com/AnjaneeSingh2/agentic-ai-labs/main/Auto-DB-Creation/$f
+done
+~~~
+
+> The **wallet** and passwords are **not** in the repo – you create them in Steps 4, 10 and 11.
 
 ---
 
-## Step 1 – Open Autonomous AI Database
+## Part 1 – Create the Autonomous AI Database
+
+### Step 1 – Open Autonomous AI Database
 Navigation menu (☰) → **Oracle AI Database** → **Autonomous AI Database**.
 
 <img width="900" alt="Menu: Oracle AI Database > Autonomous AI Database" src="https://github.com/user-attachments/assets/692b0cd7-12c7-4a94-bbe3-ebb4e0faf43b" />
@@ -24,7 +73,7 @@ Select your compartment and click **Create Autonomous AI Database**.
 
 <img width="900" alt="Create Autonomous AI Database button" src="https://github.com/user-attachments/assets/d4a67083-cf93-4a31-8679-362ff5ca3e52" />
 
-## Step 2 – Fill in the create form
+### Step 2 – Fill in the create form
 1. **Display name:** `Chat_Analytics_Database`  **Database name:** `ChatRecordsDB` (letters and numbers only, max 30).
 2. **Compartment:** `Hub_Compute_And_Storage_Compartment`.
 
@@ -51,14 +100,14 @@ Select your compartment and click **Create Autonomous AI Database**.
 
 <img width="900" alt="Network access, contacts and Create" src="https://github.com/user-attachments/assets/195ad611-95f6-4d46-94b3-1f10df9c07a1" />
 
-## Step 3 – Verify the database
+### Step 3 – Verify the database
 <img width="900" alt="Database Available" src="https://github.com/user-attachments/assets/59fa4ca1-e5af-45fc-930f-42ed6e8758e8" />
 
 Scroll to **Network**: *Mutual TLS (mTLS) authentication = Required*, *Access type = Allow secure access from everywhere*.
 
 <img width="900" alt="Network section" src="https://github.com/user-attachments/assets/031e2b82-e601-4796-8083-8ce83219a84c" />
 
-## Step 4 – Download the wallet (needed by the chatbot function)
+### Step 4 – Download the wallet (needed by the chatbot function)
 **Database connection** → Wallet type **Instance wallet** → **Download wallet** → set a wallet password → save `Wallet_ChatRecordsDB.zip`.
 
 <img width="900" alt="Database connection - Download wallet" src="https://github.com/user-attachments/assets/c8e26d68-285e-4628-b4b9-2a3f69c74b70" />
@@ -67,14 +116,14 @@ The TNS names to use are `chatrecordsdb_low` (recommended for apps), `_medium`, 
 
 > ⚠️ Never commit the wallet zip/folder or passwords to GitHub. Add `wallet/` to `.gitignore`.
 
-## Step 5 – Open the SQL worksheet
+### Step 5 – Open the SQL worksheet
 **Database actions** → **SQL** (opens signed in as ADMIN).
 
 <img width="900" alt="Database actions > SQL" src="https://github.com/user-attachments/assets/cf014ac9-fe76-48f6-961e-074ff23cf4ff" />
 
 <img width="900" alt="SQL worksheet" src="https://github.com/user-attachments/assets/e6db06ba-25e3-4faf-84aa-261d0dffa5f6" />
 
-## Step 6 – Create the chat history tables
+### Step 6 – Create the chat history tables
 Paste and click **Run Script** (F5):
 
 ~~~sql
@@ -113,7 +162,7 @@ ORDER BY table_name, column_id;
 
 <img width="900" alt="Tables created" src="https://github.com/user-attachments/assets/66cbdce9-5aee-482b-9858-8bb7a6ea8f0b" />
 
-## Step 7 – Test insert and read
+### Step 7 – Test insert and read
 ~~~sql
 INSERT INTO ai_vector_db.chats (chat_id, user_email, title) VALUES ('test-001', 'demo@example.com', 'Test chat');
 INSERT INTO ai_vector_db.chat_messages (chat_id, role, content) VALUES ('test-001', 'you', 'How many IAM policies are present?');
@@ -154,6 +203,8 @@ oci api-gateway deployment get --deployment-id <multi-agent-deployment OCID> \
 Result: `/`, `/index.html` and `/chat` are served by **web-func** (application **WEB-APP**). Its source is in Cloud Shell at `~/WEB-FUNC` (`web_func.py`, `index.html`, `requirements.txt`, `func.yaml`).
 
 ### Step 9 – Patch web-func to save and load history
+
+> **Shortcut:** instead of running the patch, download the finished `web_func.py` and `requirements.txt` from [Downloads](#downloads) into `~/WEB-FUNC`, then apply the two **index.html** changes shown at the end of this step.
 A patch script (`~/patch_history.py` in Cloud Shell) makes these changes and keeps `.bak-<timestamp>` copies of every file:
 
 | File | Change |
@@ -188,6 +239,42 @@ Handler changes – history actions and saving each turn:
 <img width="900" alt="Handler changes" src="https://github.com/user-attachments/assets/5fd9f5a8-ce21-4ccf-93c9-037be4bc125e" />
 
 **Rollback:** `cp web_func.py.bak-<timestamp> web_func.py` (same for `index.html` and `requirements.txt`), then redeploy.
+
+#### index.html changes
+1. In `send()` send the chat id and title with every message:
+
+~~~js
+body: JSON.stringify({message: text, session_id: chat.sessionId, chat_id: chat.id, title: chat.title})
+~~~
+
+2. Just before `</body>` add this script – it loads history from the database and deletes it there too:
+
+~~~html
+<script>
+// --- Chat history from Autonomous AI Database (server copy) ---
+(function () {
+  const post = (payload) => fetch(API_URL, {method: 'POST',
+    headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+  const origDelete = deleteChat;
+  deleteChat = function (id) {
+    const before = chats.length;
+    origDelete(id);
+    if (chats.length < before) post({action: 'delete', chat_id: id}).catch(() => {});
+  };
+  post({action: 'list'}).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !Array.isArray(d.chats) || !d.chats.length) return;
+    const merged = new Map(chats.map(c => [c.id, c]));
+    d.chats.forEach(s => {
+      const l = merged.get(s.id);
+      if (!l || s.messages.length > l.messages.length)
+        merged.set(s.id, Object.assign({}, l || {}, s, {sessionId: (l && l.sessionId) || s.sessionId}));
+    });
+    chats = Array.from(merged.values()).sort((a, b) => b.updated - a.updated);
+    saveChats(); renderList(); renderLog();
+  }).catch(() => {});
+})();
+</script>
+~~~
 
 ### Step 10 – Add the wallet to the function
 1. Download the wallet (Step 4) and upload `Wallet_ChatRecordsDB.zip` to Cloud Shell (**Cloud Shell → Menu → Upload**).
@@ -238,12 +325,7 @@ fn -v deploy --app WEB-APP
 
 <img width="900" alt="Deploy succeeded - web-func 0.0.20" src="https://github.com/user-attachments/assets/ad6a399c-086a-431b-8531-1aaefce5e691" />
 
-**Problems we hit (and the fixes):**
-
-| Error during `fn deploy` | Cause | Fix |
-|---|---|---|
-| `processing tar file ... no space left on device` | Cloud Shell home (5 GB) was full of old local build images | `docker system prune -af` (removes only local cached images – the images in OCIR are not touched), then deploy again |
-| `StatusCode: 403` while pushing to `iad.ocir.io` | Docker was not logged in to OCIR (the login is lost when Cloud Shell restarts) | `docker login iad.ocir.io -u '<namespace>/<username>'` with an **Auth Token** as password (Profile → Auth tokens → Generate token), then deploy again |
+> Deploy failed? See [Troubleshooting](#troubleshooting) – "no space left on device" and OCIR "403" are the usual causes.
 
 ### Step 13 – Test
 1. Open the chatbot. The footer now says **"Chat history is saved in Autonomous AI Database."** Click **+ New chat** and ask a question.
@@ -260,10 +342,30 @@ FROM ai_vector_db.chat_messages m JOIN ai_vector_db.chats c ON c.chat_id = m.cha
 ORDER BY m.created_at DESC;
 ~~~
 
-<img width="1917" height="951" alt="image" src="https://github.com/user-attachments/assets/f38cbe1b-580c-4cb6-8487-a00e8b70fb1e" />
+<img width="1917" height="951" alt="Question and answer saved in CHATS and CHAT_MESSAGES" src="https://github.com/user-attachments/assets/f38cbe1b-580c-4cb6-8487-a00e8b70fb1e" />
 
 3. The page reloads history from the database (`POST /chat {"action":"list"}`), so chats now also appear in another browser or after clearing the browser cache.
 4. If nothing is saved, check **WEB-APP → web-func → Logs** for `chat history save failed`.
 
 ### Result
-✅ Every question and answer of the multi-agent chatbot is stored in **Autonomous AI Database (ChatRecordsDB → AI_VECTOR_DB.CHATS / CHAT_MESSAGES)**.
+✅ Every question and answer of the multi-agent chatbot is stored in **Autonomous AI Database** (`ChatRecordsDB` → `AI_VECTOR_DB.CHATS` / `CHAT_MESSAGES`) and the sidebar loads it back in any browser.
+
+---
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `fn deploy` → `no space left on device` | Cloud Shell home (5 GB) full of old local build images | `docker system prune -af` (removes only local cached images; images in OCIR stay), then deploy again |
+| `fn deploy` → `StatusCode: 403` pushing to `iad.ocir.io` | Docker not logged in to OCIR (login is lost when Cloud Shell restarts) | `docker login iad.ocir.io -u '<namespace>/<username>'` with an **Auth Token** as the password, then deploy again |
+| First answer after a deploy takes 1–2 min | Function cold start + agent | Normal; later answers are faster |
+| Chat works but nothing is saved | Missing config var / wallet, or DB stopped | Check **WEB-APP → web-func → Logs** for `chat history save failed`; check `fn list config app WEB-APP` and `ls ~/WEB-FUNC/wallet`; start the DB if stopped |
+| Saving stops after a quiet week | Always Free DB auto-stops after **7 days** without activity | Database page → **More actions → Start** |
+| Agent answer is an error message | The agent's own tool failed (not the history code) | Check the agent / tool function separately – the error answer is still saved |
+
+## Clean-up and security
+- Never commit the `wallet/` folder, the wallet zip or any password to GitHub.
+- After setting passwords in Cloud Shell run `clear` and `history -c`; delete the zip: `rm ~/Wallet_ChatRecordsDB.zip`.
+- History is **shared by all users** of the bot (the function does not know who is signed in).
+- To roll back the function: `cp web_func.py.bak-<timestamp> web_func.py` (same for `index.html`, `requirements.txt`) and `fn deploy --app WEB-APP`.
+- To remove everything: delete the Autonomous AI Database (Database page → **More actions → Terminate**) and remove the four DB config vars from WEB-APP.
