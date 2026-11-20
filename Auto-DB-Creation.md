@@ -260,7 +260,7 @@ FROM ai_vector_db.chat_messages m JOIN ai_vector_db.chats c ON c.chat_id = m.cha
 ORDER BY m.created_at DESC;
 ~~~
 
-<img width="900" alt="Question and answer saved in CHATS and CHAT_MESSAGES" src="https://github.com/user-attachments/assets/0f0d409d-5344-49a1-b9c8-b04d1d74dfc6" />
+<img width="1917" height="951" alt="image" src="https://github.com/user-attachments/assets/f38cbe1b-580c-4cb6-8487-a00e8b70fb1e" />
 
 3. The page reloads history from the database (`POST /chat {"action":"list"}`), so chats now also appear in another browser or after clearing the browser cache.
 4. If nothing is saved, check **WEB-APP → web-func → Logs** for `chat history save failed`.
