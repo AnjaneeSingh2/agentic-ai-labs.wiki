@@ -190,41 +190,69 @@ Handler changes – history actions and saving each turn:
 **Rollback:** `cp web_func.py.bak-<timestamp> web_func.py` (same for `index.html` and `requirements.txt`), then redeploy.
 
 ### Step 10 – Add the wallet to the function
-1. Download the wallet (Step 4) and upload `Wallet_ChatRecordsDB.zip` to Cloud Shell (**Cloud Shell menu → Upload**).
+1. Download the wallet (Step 4) and upload `Wallet_ChatRecordsDB.zip` to Cloud Shell (**Cloud Shell → Menu → Upload**).
 2. Unzip it into the function folder:
 
 ~~~bash
 unzip -o ~/Wallet_ChatRecordsDB.zip -d ~/WEB-FUNC/wallet
-ls ~/WEB-FUNC/wallet      # cwallet.sso  ewallet.pem  tnsnames.ora  sqlnet.ora ...
+ls -1 ~/WEB-FUNC/wallet
 ~~~
 
 > ⚠️ Never push the `wallet/` folder or passwords to GitHub.
 
 ### Step 11 – Set the function configuration
-Functions → Applications → **WEB-APP** → **Configuration**, add (or use the CLI below):
-
-| Key | Value |
-|---|---|
-| DB_USER | AI_VECTOR_DB |
-| DB_PASSWORD | *password of the vector user* |
-| DB_DSN | chatrecordsdb_low |
-| WALLET_PASSWORD | *wallet password from Step 4* |
-
 ~~~bash
 fn config app WEB-APP DB_USER AI_VECTOR_DB
 fn config app WEB-APP DB_DSN chatrecordsdb_low
 fn config app WEB-APP DB_PASSWORD '<vector-user-password>'
 fn config app WEB-APP WALLET_PASSWORD '<wallet-password>'
+
+# check (passwords masked)
+fn list config app WEB-APP | awk 'NR==1{print;next} /PASSWORD/{print $1"   ********";next} {print}'
 ~~~
 
-### Step 12 – Deploy and test
+> Tip: run `clear` and `history -c` afterwards so the passwords are not left on screen or in shell history.
+
+<img width="900" alt="Wallet files and WEB-APP configuration (secrets masked)" src="https://github.com/user-attachments/assets/fd23d181-dd20-408a-bfb9-5c2236d88136" />
+
+**Optional – test the DB connection from Cloud Shell before deploying:**
+
+~~~bash
+pip3 install --user -q oracledb
+DB_PASSWORD="$(fn get config app WEB-APP DB_PASSWORD)" \
+WALLET_PASSWORD="$(fn get config app WEB-APP WALLET_PASSWORD)" python3 - <<'EOF'
+import os, oracledb
+w = os.path.expanduser('~/WEB-FUNC/wallet')
+c = oracledb.connect(user='AI_VECTOR_DB', password=os.environ['DB_PASSWORD'], dsn='chatrecordsdb_low',
+                     config_dir=w, wallet_location=w, wallet_password=os.environ['WALLET_PASSWORD'])
+print('connected as', c.cursor().execute('select user from dual').fetchone()[0])
+EOF
+~~~
+
+### Step 12 – Deploy
+
 ~~~bash
 cd ~/WEB-FUNC
 fn -v deploy --app WEB-APP
 ~~~
 
-1. Open the chatbot, ask a question.
-2. In **Database actions → SQL** check the rows:
+<img width="900" alt="Deploy succeeded - web-func 0.0.20" src="https://github.com/user-attachments/assets/ad6a399c-086a-431b-8531-1aaefce5e691" />
+
+**Problems we hit (and the fixes):**
+
+| Error during `fn deploy` | Cause | Fix |
+|---|---|---|
+| `processing tar file ... no space left on device` | Cloud Shell home (5 GB) was full of old local build images | `docker system prune -af` (removes only local cached images – the images in OCIR are not touched), then deploy again |
+| `StatusCode: 403` while pushing to `iad.ocir.io` | Docker was not logged in to OCIR (the login is lost when Cloud Shell restarts) | `docker login iad.ocir.io -u '<namespace>/<username>'` with an **Auth Token** as password (Profile → Auth tokens → Generate token), then deploy again |
+
+### Step 13 – Test
+1. Open the chatbot. The footer now says **"Chat history is saved in Autonomous AI Database."** Click **+ New chat** and ask a question.
+
+<img width="900" alt="Chatbot test message" src="https://github.com/user-attachments/assets/d3ec533b-171a-46d5-bbb7-fc221d82ea58" />
+
+> The first answer after a deploy can take 1–2 minutes (function cold start + agent).
+
+2. Check the rows (Database actions → SQL, or from Cloud Shell):
 
 ~~~sql
 SELECT c.title, m.role, DBMS_LOB.SUBSTR(m.content, 80) content, m.created_at
@@ -232,9 +260,10 @@ FROM ai_vector_db.chat_messages m JOIN ai_vector_db.chats c ON c.chat_id = m.cha
 ORDER BY m.created_at DESC;
 ~~~
 
-3. Open the chatbot in another browser – the old chats appear in the sidebar.
+<img width="900" alt="Question and answer saved in CHATS and CHAT_MESSAGES" src="https://github.com/user-attachments/assets/0f0d409d-5344-49a1-b9c8-b04d1d74dfc6" />
+
+3. The page reloads history from the database (`POST /chat {"action":"list"}`), so chats now also appear in another browser or after clearing the browser cache.
 4. If nothing is saved, check **WEB-APP → web-func → Logs** for `chat history save failed`.
 
-<img width="1131" height="847" alt="image" src="https://github.com/user-attachments/assets/95a1d0b5-8e6b-4337-a8b8-d49450c2efc9" />
-<img width="1147" height="852" alt="image" src="https://github.com/user-attachments/assets/081d66dd-bbfc-403c-b615-4552aa4e5214" />
-<img width="1212" height="135" alt="image" src="https://github.com/user-attachments/assets/6163ce11-c01c-477a-b45f-057fd9f9fbf6" />
+### Result
+✅ Every question and answer of the multi-agent chatbot is stored in **Autonomous AI Database (ChatRecordsDB → AI_VECTOR_DB.CHATS / CHAT_MESSAGES)**.
